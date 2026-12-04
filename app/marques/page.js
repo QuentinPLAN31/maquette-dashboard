@@ -17,7 +17,7 @@ export default function Marques() {
   const send = () => {
     const ids = [...sel].filter(id => st(id) === 'new');
     setStatus(s => ({ ...s, ...Object.fromEntries(ids.map(id => [id, 'contacted'])) }));
-    setMsg(`${ids.length} email${ids.length > 1 ? 's' : ''} envoyé${ids.length > 1 ? 's' : ''} (simulation). Suivi dans Pipeline.`);
+    setMsg(`${ids.length} email${ids.length > 1 ? 's' : ''} envoyé${ids.length > 1 ? 's' : ''} (simulation). Suivi dans l’onglet Suivi.`);
     setSel(new Set());
   };
   return (
@@ -42,7 +42,7 @@ export default function Marques() {
               <td>{b.ads}</td>
               <td style={{ minWidth: 130 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><div className="bar" style={{ flex: 1 }}><i style={{ width: b.score + '%' }} /></div><b>{b.score}</b></div></td>
               <td className="okc">✓ trouvé</td>
-              <td><span className="tag">{({ new: 'À contacter', contacted: 'Contactée', replied: 'A répondu', test: 'Vidéo test', client: 'Client' })[st(b.id)]}</span></td>
+              <td><span className="tag">{({ new: 'À contacter', contacted: 'Envoyé', followup: 'Relancée', replied: 'A répondu', test: 'Vidéo test', client: 'Contrat', archived: 'Archivée' })[st(b.id)]}</span></td>
             </tr>))}</tbody>
         </table></div>
       </div>

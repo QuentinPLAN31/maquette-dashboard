@@ -17,6 +17,6 @@ Importe le dépôt dans Vercel (aucune variable d'environnement nécessaire).
 - `/` Accueil : premiers pas et chiffres
 - `/marques` Liste de marques à contacter
 - `/pipeline` Suivi des marques par étape
-- `/studio` Plan de tournage, prompteur, génération des variantes
+- `/studio` Plan de tournage (avec une vidéo d’exemple par partie : voir `public/examples/`), prompteur, génération des variantes
 - `/resultats` Performances par vidéo et par accroche
 - `/reglages` Profil et connexion email
