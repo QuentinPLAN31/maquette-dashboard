@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { BRANDS, REPLIES, DRAFT, MODELS } from '@/lib/mock';
+import { BRANDS, REPLIES, DRAFT, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 
 const STAGES = [
@@ -13,7 +13,7 @@ const STAGES = [
 
 export default function Suivi() {
   const [status, setStatus] = useStore('status', {});
-  const [contracts, setContracts] = useStore('contracts', []);
+  const [contracts, setContracts] = useStore('contracts', SAMPLE_CONTRACTS);
   const [forms, setForms] = useState({});
   const st = id => status[id] || 'new';
   const set = (id, s) => setStatus(x => ({ ...x, [id]: s }));
@@ -28,7 +28,7 @@ export default function Suivi() {
   const form = id => forms[id] || { model: 'video', amount: 30 };
   const conclude = b => {
     const f = form(b.id);
-    setContracts(c => [...c, { id: 'u' + b.id, brand: b.name, model: f.model, amount: +f.amount || 0, paid: 0 }]);
+    setContracts(c => [...c.filter(x => x.brand !== b.name), { id: 'u' + b.id, brand: b.name, model: f.model, amount: +f.amount || 0, paid: 0 }]);
     set(b.id, 'client');
   };
   return (
