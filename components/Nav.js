@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { APP_NAME } from '@/lib/config';
 
-const LINKS = [['/', 'Accueil'], ['/marques', 'Marques'], ['/pipeline', 'Suivi'], ['/studio', 'Studio'], ['/resultats', 'Résultats'], ['/reglages', 'Réglages']];
+const LINKS = [['/', 'Accueil'], ['/marques', 'Marques'], ['/pipeline', 'Suivi'], ['/studio', 'Studio'], ['/resultats', 'Résultats'], ['/collecte', 'Collecte'], ['/reglages', 'Réglages']];
 
 export default function Nav() {
   const path = usePathname();

@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { BRANDS, TEMPLATES, EXTRA, fill } from '@/lib/mock';
+import { TEMPLATES, EXTRA, fill } from '@/lib/mock';
+import { useBrands } from '@/lib/useBrands';
+import ClipVideo from '@/components/ClipVideo';
 import { useStore } from '@/lib/useStore';
 import Prompter from '@/components/Prompter';
 import Example from '@/components/Example';
@@ -14,9 +16,10 @@ const PARTS = [
 const OTHER = { id: 0, name: '', type: 'SaaS', pain: '', goal: '', offer: '' };
 
 export default function Studio() {
+  const [all] = useBrands();
   const [brandId, setBrandId] = useState(1);
   const [info, setInfo] = useStore('brandInfo', {});
-  const base = brandId === 0 ? OTHER : BRANDS.find(b => b.id === +brandId);
+  const base = brandId === 0 ? OTHER : all.find(b => b.id === +brandId) || all[0];
   const brand = { ...base, ...(info[brandId] || {}) };
   const setField = (k, v) => setInfo(i => ({ ...i, [brandId]: { ...(i[brandId] || {}), [k]: v } }));
   const complete = brand.name.trim() && brand.pain.trim() && brand.goal.trim() && brand.offer.trim();
@@ -72,10 +75,10 @@ export default function Studio() {
         <div className="row">
           <div><label>Marque</label>
             <select value={brandId} onChange={e => { setBrandId(+e.target.value); setGenerated(false); setNote(''); setShown(24); }}>
-              {BRANDS.map(b => <option key={b.id} value={b.id}>{b.name} ({b.type})</option>)}
+              {all.map(b => <option key={b.id} value={b.id}>{b.name} ({b.type})</option>)}
               <option value={0}>Autre marque…</option>
             </select></div>
-          <div><label>Nom de la marque</label><input value={brand.name} onChange={e => setField('name', e.target.value)} placeholder="Ex : Klaro" /></div>
+          {brandId === 0 && <div><label>Nom de ta marque</label><input value={brand.name} onChange={e => setField('name', e.target.value)} placeholder="Ex : Ma marque" /></div>}
           <div style={{ flex: '0 0 150px' }}><label>Type</label>
             <select value={brand.type} onChange={e => setField('type', e.target.value)}><option value="SaaS">SaaS</option><option value="E-com">E-commerce</option></select></div>
         </div>
@@ -104,10 +107,15 @@ export default function Studio() {
                 <b>{title}</b> <span className="tag">{counts[g]}/{clips(g).length} filmés</span>
                 <ul className="tips">{tips.map(t => <li key={t}>{t}</li>)}</ul>
                 {clips(g).map(c => (
-                  <div className="clip" key={c.id}>
+                  <div key={c.id}>
+                  <div className="clip">
                     <input type="checkbox" checked={isOn(c.id)} onChange={() => toggle(c.id)} style={{ marginTop: 5 }} />
                     <div style={{ flex: 1 }}><span className="tag">{c.id}</span><p className={isOn(c.id) ? 'done' : ''}>{c.text}</p></div>
                     <button className="btn sm ghost" onClick={() => setPr({ text: c.text, title: `${c.id} · ${brand.name}` })}>Prompteur</button>
+                  </div>
+                  <div style={{ marginLeft: 26, marginBottom: 6 }}>
+                    <ClipVideo id={`${brandId}-${c.id}`} onImported={() => setFilmed(f => ({ ...f, [`${brandId}-${c.id}`]: true }))} onRemoved={() => setFilmed(f => ({ ...f, [`${brandId}-${c.id}`]: false }))} />
+                  </div>
                   </div>))}
                 <div style={{ marginTop: 10 }}>
                   <textarea placeholder="Écris un nouveau texte à filmer…" value={drafts[g]} onChange={e => setDrafts(d => ({ ...d, [g]: e.target.value }))} />

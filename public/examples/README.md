@@ -1,3 +1,5 @@
+Tu peux aussi importer tes vidéos d exemple directement dans le Studio (bouton Importer sous chaque cadre). Elles restent dans ton navigateur.
+
 Dépose ici tes vidéos d'exemple (format vertical 9:16, MP4).
 
 Un exemple par partie ET par type de marque (SaaS ou e-commerce) :

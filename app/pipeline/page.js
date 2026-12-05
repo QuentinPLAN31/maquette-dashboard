@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { BRANDS, REPLIES, DRAFT, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
+import { useBrands } from '@/lib/useBrands';
+import { REPLIES, DRAFT, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 
 const STAGES = [
@@ -12,6 +13,7 @@ const STAGES = [
 ];
 
 export default function Suivi() {
+  const [BRANDS] = useBrands();
   const [status, setStatus] = useStore('status', {});
   const [contracts, setContracts] = useStore('contracts', SAMPLE_CONTRACTS);
   const [forms, setForms] = useState({});
