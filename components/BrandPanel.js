@@ -1,0 +1,128 @@
+'use client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useStore } from '@/lib/useStore';
+
+const DEFAULT_TPL = 'Bonjour {marque}, je crée des vidéos courtes pour des marques {theme}. Je peux vous préparer une vidéo test gratuite cette semaine : si elle vous plaît, on convient d’une rémunération au résultat. Ça vous dit ?';
+const NETS = [
+  ['instagram', 'Instagram', 30],
+  ['tiktok', 'TikTok', 30],
+  ['linkedin', 'LinkedIn', 20],
+  ['x', 'X', 30],
+];
+const BEST = { SaaS: ['linkedin', 'x'], 'E-com': ['instagram', 'tiktok'] };
+const slug = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+const today = () => new Date().toISOString().slice(0, 10);
+
+function urlFor(b, net) {
+  if (b.links && b.links[net]) return b.links[net];
+  const h = (b.handle || '').replace('@', '') || slug(b.name);
+  return { instagram: `https://www.instagram.com/${h}/`, tiktok: `https://www.tiktok.com/@${h}`, linkedin: `https://www.linkedin.com/company/${slug(b.name)}/`, x: `https://x.com/${h}` }[net];
+}
+
+export default function BrandPanel({ brand, list, onClose, onOpen }) {
+  const [tpl, setTpl] = useStore('dmTemplate', DEFAULT_TPL);
+  const [status, setStatus] = useStore('status', {});
+  const [chan, setChan] = useStore('channels', {});
+  const [log, setLog] = useStore('dmLog', {});
+  const [text, setText] = useState('');
+  const [pending, setPending] = useState(null);
+  const [note, setNote] = useState('');
+  const [editTpl, setEditTpl] = useState(false);
+  const pendingRef = useRef(null);
+  pendingRef.current = pending;
+
+  const base = useMemo(() => tpl.replace(/\{marque\}/g, brand.name).replace(/\{theme\}/g, brand.theme ? `du secteur ${brand.theme.toLowerCase()}` : ''), [tpl, brand]);
+  useEffect(() => { setText(base.replace(/\s+/g, ' ').replace(' ,', ',').trim()); setNote(''); setPending(null); }, [base]);
+
+  const count = net => (log[today()] || {})[net] || 0;
+  const best = BEST[brand.type] || [];
+  const idx = list.findIndex(b => b.id === brand.id);
+  const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+
+  const markSent = (net, label) => {
+    setStatus(s => ({ ...s, [brand.id]: s[brand.id] && s[brand.id] !== 'new' ? s[brand.id] : 'contacted' }));
+    setChan(c => ({ ...c, [brand.id]: [...new Set([...(c[brand.id] || []), label])] }));
+    if (net !== 'email') setLog(l => ({ ...l, [today()]: { ...(l[today()] || {}), [net]: ((l[today()] || {})[net] || 0) + 1 } }));
+  };
+
+  const openNet = (net, label) => {
+    try { navigator.clipboard.writeText(text); } catch (_) {}
+    window.open(urlFor(brand, net), '_blank', 'noopener');
+    setPending({ net, label });
+    setNote(`Message copié. Colle-le dans la conversation avec Ctrl+V (ou ⌘V), envoie-le, puis ferme l’onglet : tu reviens ici.`);
+  };
+  const sendEmail = () => { markSent('email', 'Email'); setNote(`Email envoyé à ${brand.name} (simulation).`); };
+  const both = () => {
+    const [net, label] = NETS.find(n => n[0] === (best[0] || 'instagram'));
+    if (brand.email) sendEmail();
+    openNet(net, label);
+  };
+  const confirm = () => {
+    markSent(pending.net, pending.label);
+    setPending(null);
+    if (next) onOpen(next.id); else onClose();
+  };
+
+  // Au retour sur l’onglet, on demande directement si le message est parti.
+  useEffect(() => {
+    const f = () => { if (document.visibilityState === 'visible' && pendingRef.current) setNote('Message envoyé ? Valide pour passer à la marque suivante.'); };
+    document.addEventListener('visibilitychange', f);
+    window.addEventListener('focus', f);
+    return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f); };
+  }, []);
+  useEffect(() => {
+    const k = e => { if (e.key === 'Enter' && pendingRef.current && !['TEXTAREA', 'INPUT'].includes(document.activeElement?.tagName)) confirm(); if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const done = chan[brand.id] || [];
+
+  return (
+    <aside className="drawer" role="dialog" aria-label={`Contacter ${brand.name}`}>
+      <div className="drawer-h">
+        <div><h2 style={{ margin: 0 }}>{brand.name}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle} · {brand.theme || '—'} · {brand.type}</div></div>
+        <button className="btn sm ghost" onClick={onClose}>Fermer</button>
+      </div>
+      {done.length > 0 && <p className="okc" style={{ margin: '8px 0' }}>Déjà contactée : {done.join(', ')}</p>}
+      {!brand.custom && !brand.links && <p className="muted" style={{ fontSize: 12.5, margin: '8px 0' }}>Maquette : cette marque est fictive, le lien ouvre un profil au hasard.</p>}
+
+      <label>Message (modifiable avant l’envoi)</label>
+      <textarea value={text} onChange={e => setText(e.target.value)} style={{ minHeight: 120 }} />
+      <p style={{ margin: '6px 0 12px' }}><button className="btn sm ghost" onClick={() => setEditTpl(!editTpl)}>{editTpl ? 'Masquer le modèle' : 'Modifier le modèle commun'}</button></p>
+      {editTpl && (
+        <div style={{ marginBottom: 12 }}>
+          <label>Modèle commun ({'{marque}'} et {'{theme}'} sont remplacés)</label>
+          <textarea value={tpl} onChange={e => setTpl(e.target.value)} />
+          <button className="btn sm ghost" onClick={() => setTpl(DEFAULT_TPL)} style={{ marginTop: 6 }}>Rétablir le modèle d’origine</button>
+        </div>
+      )}
+
+      <label>Contacter par</label>
+      <div className="chan">
+        <button className="btn" disabled={!brand.email} onClick={sendEmail}>Email{!brand.email ? ' (non trouvé)' : ''}</button>
+        {NETS.map(([k, l, lim]) => (
+          <button key={k} className="btn ghost" onClick={() => openNet(k, l)}>{l}{best.includes(k) ? ' ★' : ''}<small>{count(k)}/{lim} aujourd’hui</small></button>
+        ))}
+      </div>
+      <p className="muted" style={{ fontSize: 12.5, margin: '8px 0' }}>★ = canal conseillé pour ce type de marque. Le compteur est un repère prudent pour ne pas envoyer trop de messages d’un coup ; ce n’est pas une règle officielle des réseaux.</p>
+      <button className="btn coral" onClick={both}>Les deux : email + {NETS.find(n => n[0] === (best[0] || 'instagram'))[1]}</button>
+
+      {note && <div className="msg" style={{ marginTop: 12 }}>{note}</div>}
+      {pending && (
+        <div className="confirm">
+          <b>Message envoyé sur {pending.label} ?</b>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+            <button className="btn" onClick={confirm}>Oui{next ? ', marque suivante' : ''} ↵</button>
+            <button className="btn ghost" onClick={() => { setPending(null); setNote(''); }}>Pas encore</button>
+          </div>
+        </div>
+      )}
+
+      <div className="drawer-f">
+        <span className="muted">{idx >= 0 ? `${idx + 1} / ${list.length}` : ''}</span>
+        <button className="btn sm ghost" disabled={!next} onClick={() => next && onOpen(next.id)}>Passer à la suivante →</button>
+      </div>
+    </aside>
+  );
+}

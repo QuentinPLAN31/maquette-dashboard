@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useBrands } from '@/lib/useBrands';
 import { THEMES, GENERAL } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
+import BrandPanel from '@/components/BrandPanel';
 
 const fmt = n => n.toLocaleString('fr-FR');
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -12,6 +13,8 @@ const SORTS = { score: 'Besoin de contenu', followers: 'Abonnés', ads: 'Pubs ac
 export default function Marques() {
   const [all, addBrand] = useBrands();
   const [status, setStatus] = useStore('status', {});
+  const [chan] = useStore('channels', {});
+  const [openId, setOpenId] = useState(null);
   const [mine, setMine] = useStore('myThemes', null);
   const [theme, setTheme] = useState('Tous');
   const [type, setType] = useState('Tous');
@@ -121,14 +124,14 @@ export default function Marques() {
             <tbody>{list.map(b => (
               <tr key={b.id}>
                 <td><input type="checkbox" disabled={st(b.id) !== 'new' || !b.email} checked={sel.has(b.id)} onChange={() => toggle(b.id)} /></td>
-                <td><b>{b.name}</b>{b.custom && <span className="tag" style={{ marginLeft: 6 }}>ajoutée</span>}<div className="muted" style={{ fontSize: 12.5 }}>{b.handle}{b.socials && b.socials.length ? ' · ' + b.socials.join(', ') : ''}</div></td>
+                <td><button className="linkbtn" onClick={() => setOpenId(b.id)}>{b.name}</button>{b.custom && <span className="tag" style={{ marginLeft: 6 }}>ajoutée</span>}<div className="muted" style={{ fontSize: 12.5 }}>{b.handle}{b.socials && b.socials.length ? ' · ' + b.socials.join(', ') : ''}</div></td>
                 <td>{b.theme || '—'}</td>
                 <td><span className="tag">{b.type}</span></td>
                 <td>{b.followers ? fmt(b.followers) : '—'}</td>
                 <td>{b.ads || '—'}</td>
                 <td style={{ minWidth: 130 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><div className="bar" style={{ flex: 1 }}><i style={{ width: b.score + '%' }} /></div><b>{b.score}</b></div></td>
                 <td className={b.email ? 'okc' : 'muted'}>{b.email ? '✓ trouvé' : 'à trouver'}</td>
-                <td><span className="tag">{LABELS[st(b.id)]}</span></td>
+                <td><span className="tag">{LABELS[st(b.id)]}</span>{(chan[b.id] || []).length > 0 && <div className="muted" style={{ fontSize: 12 }}>{chan[b.id].join(' + ')}</div>}</td>
               </tr>))}</tbody>
           </table></div>
         )}
@@ -136,6 +139,7 @@ export default function Marques() {
           <p className="muted" style={{ marginBottom: 0 }}>Une marque qui manque ? <button className="btn sm ghost" onClick={create}>Ajouter « {q.trim()} » ({add.type === 'E-com' ? 'e-commerce' : 'SaaS'})</button></p>
         )}
       </div>
+      {openId && all.find(b => b.id === openId) && <BrandPanel brand={all.find(b => b.id === openId)} list={list} onClose={() => setOpenId(null)} onOpen={setOpenId} />}
     </>
   );
 }

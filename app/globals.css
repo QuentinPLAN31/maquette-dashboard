@@ -96,3 +96,13 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .ob-lvl { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 20px; text-transform: uppercase; }
 .ob-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
 .ob input[type=range] { padding: 0; background: transparent; border: 0; accent-color: var(--accent); }
+
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--surface); border-left: 1px solid var(--border); box-shadow: -12px 0 32px rgba(18, 34, 74, .12); z-index: 30; padding: 18px; overflow-y: auto; }
+.drawer-h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.drawer-f { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+.chan { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.chan .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 12px; }
+.chan small { font-weight: 500; font-size: 11px; opacity: .75; }
+.confirm { margin-top: 12px; padding: 12px; border-radius: 12px; border: 2px solid var(--accent); background: var(--surface2); }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.linkbtn:hover { text-decoration-color: var(--accent); }
