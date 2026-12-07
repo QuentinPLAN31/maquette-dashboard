@@ -78,3 +78,21 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .part:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
 .part .clips { flex: 1 1 320px; min-width: 0; }
 .tips { margin: 8px 0 4px; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+
+.ob { max-width: 680px; margin: 0 auto; }
+.ob-progress { display: flex; gap: 6px; margin-bottom: 14px; }
+.ob-progress i { flex: 1; height: 5px; border-radius: 999px; background: var(--border); }
+.ob-progress i.on { background: var(--accent); }
+.ob-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.ob-k { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent2); font-weight: 700; margin: 0 0 8px; }
+.ob h1 { font-size: 26px; margin-bottom: 10px; }
+.opts { display: grid; gap: 10px; margin-top: 16px; }
+.opt { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt.on { border-color: var(--accent); background: var(--surface2); box-shadow: inset 0 0 0 1px var(--accent); }
+.ob-msg { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--surface2); border-left: 3px solid var(--accent2); }
+.ob-goal { margin-top: 14px; }
+.ob-big { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 40px; color: var(--accent2); }
+.ob-lvl { font-family: Unbounded, sans-serif; font-weight: 800; font-size: 20px; text-transform: uppercase; }
+.ob-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.ob input[type=range] { padding: 0; background: transparent; border: 0; accent-color: var(--accent); }

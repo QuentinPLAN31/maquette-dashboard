@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useBrands } from '@/lib/useBrands';
-import { THEMES } from '@/lib/mock';
+import { THEMES, GENERAL } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 
 const fmt = n => n.toLocaleString('fr-FR');
@@ -60,6 +60,13 @@ export default function Marques() {
       <h1>Marques</h1>
       <p className="muted">Des marques qui font déjà de la pub et ont besoin de contenu. Le score estime leur besoin de vidéos. Choisis un thème ou cherche par nom, secteur, problème ou offre (ex. « facturation », « chaussures », « essai gratuit »).</p>
       {msg && <div className="msg">{msg}</div>}
+      {mine !== null && (
+        <div className="msg">
+          {mine.length > 0
+            ? <>Tu as choisi une spécialité ({mine.join(', ')}) : ça devrait bien marcher avec des marques de ton domaine. Les autres thèmes restent possibles, mais ce sera plus compliqué.</>
+            : <>Tu n’as pas de spécialité : tu peux tout tenter, mais les thèmes plus généralistes ({GENERAL.join(', ')}) devraient mieux marcher pour toi au début.</>}
+        </div>
+      )}
       {mine === null && (
         <div className="card">
           <h2>Quels thèmes te parlent ?</h2>
@@ -75,9 +82,9 @@ export default function Marques() {
         <div style={{ marginBottom: 12 }}>
           <label>Thème</label>
           <div className="chips">
-            {['Tous', ...THEMES].map(t => <button key={t} className={'chip' + (theme === t ? ' on' : '')} onClick={() => setTheme(t)}>{t === 'Tous' ? `Tous · ${all.length}` : `${t} · ${count(t)}`}{mine && mine.includes(t) ? ' ★' : ''}</button>)}
+            {['Tous', ...THEMES].map(t => <button key={t} className={'chip' + (theme === t ? ' on' : '')} onClick={() => setTheme(t)}>{t === 'Tous' ? `Tous · ${all.length}` : `${t} · ${count(t)}`}{mine && mine.includes(t) ? ' ★' : ''}{mine && !mine.length && GENERAL.includes(t) ? ' ✓' : ''}</button>)}
           </div>
-          {mine && mine.length > 0 && <p className="muted" style={{ margin: '8px 0 0' }}>★ = tes thèmes. <button className="btn sm ghost" onClick={() => setMine(null)}>Modifier mes thèmes</button></p>}
+          {mine && <p className="muted" style={{ margin: '8px 0 0' }}>{mine.length ? '★ = tes thèmes. ' : '✓ = thèmes généralistes. '}<button className="btn sm ghost" onClick={() => setMine(null)}>Modifier mes thèmes</button></p>}
         </div>
         <div className="row" style={{ marginBottom: 12 }}>
           <div style={{ flex: 2 }}><label>Recherche</label><input placeholder="Nom, secteur, problème, offre…" value={q} onChange={e => setQ(e.target.value)} /></div>
@@ -114,7 +121,7 @@ export default function Marques() {
             <tbody>{list.map(b => (
               <tr key={b.id}>
                 <td><input type="checkbox" disabled={st(b.id) !== 'new' || !b.email} checked={sel.has(b.id)} onChange={() => toggle(b.id)} /></td>
-                <td><b>{b.name}</b>{b.custom && <span className="tag" style={{ marginLeft: 6 }}>ajoutée</span>}<div className="muted" style={{ fontSize: 12.5 }}>{b.handle}</div></td>
+                <td><b>{b.name}</b>{b.custom && <span className="tag" style={{ marginLeft: 6 }}>ajoutée</span>}<div className="muted" style={{ fontSize: 12.5 }}>{b.handle}{b.socials && b.socials.length ? ' · ' + b.socials.join(', ') : ''}</div></td>
                 <td>{b.theme || '—'}</td>
                 <td><span className="tag">{b.type}</span></td>
                 <td>{b.followers ? fmt(b.followers) : '—'}</td>

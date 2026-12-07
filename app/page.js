@@ -6,12 +6,13 @@ import { useStore } from '@/lib/useStore';
 export default function Home() {
   const [status] = useStore('status', {});
   const [filmed] = useStore('filmed', {});
+  const [onboarded] = useStore('onboarded', false);
   const st = id => status[id] || 'new';
   const contacted = BRANDS.filter(b => st(b.id) !== 'new').length;
   const replied = BRANDS.filter(b => ['replied', 'test', 'client'].includes(st(b.id))).length;
   const clips = Object.values(filmed).filter(Boolean).length;
   const steps = [
-    ['Compléter ton profil', '/reglages', true],
+    ['Compléter ton profil (questionnaire)', '/onboarding', onboarded],
     ['Contacter tes premières marques', '/marques', contacted > 0],
     ['Tourner tes premiers clips', '/studio', clips > 0],
   ];

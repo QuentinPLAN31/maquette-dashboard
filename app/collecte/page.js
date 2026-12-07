@@ -4,6 +4,7 @@ import { THEMES, BRANDS } from '@/lib/mock';
 import { useBrands } from '@/lib/useBrands';
 
 const SOURCES = [
+  { id: 'social', name: 'Comptes de marques TikTok et Instagram', how: 'Recherche par mot-clé et hashtag de comptes de marques, puis lecture de la bio pour trouver le site et les contacts.', email: 'Moyen', note: 'Utile pour les petites marques qui n’ont pas de pub. La bio donne souvent le site et l’email.' },
   { id: 'aff', name: 'Programmes d’affiliation et d’ambassadeurs', how: 'Annuaires de programmes partenaires et pages « devenir ambassadeur » des marques.', email: 'Bon', note: 'Ces marques cherchent déjà des créateurs : meilleure chance de réponse.' },
   { id: 'meta', name: 'Bibliothèque de publicités Meta', how: 'Recherche par mot-clé des annonceurs qui paient de la pub en ce moment.', email: 'Faible', note: 'Une marque qui dépense en pub a un budget. L’email se trouve ensuite sur son site.' },
   { id: 'tt', name: 'TikTok Creative Center (pubs populaires)', how: 'Pubs TikTok qui performent, classées par secteur.', email: 'Faible', note: 'Montre aussi le style de vidéo qui marche pour ce thème.' },
@@ -35,7 +36,7 @@ export default function Collecte() {
   const [theme, setTheme] = useState('Finance');
   const [desc, setDesc] = useState('');
   const [keywords, setKeywords] = useState(null);
-  const [src, setSrc] = useState(() => new Set(['aff', 'meta', 'web']));
+  const [src, setSrc] = useState(() => new Set(['aff', 'meta', 'social', 'web']));
   const [run, setRun] = useState(null);
   const [rows, setRows] = useState(null);
   const [msg, setMsg] = useState('');
@@ -82,7 +83,8 @@ export default function Collecte() {
       taken.add(nm.toLowerCase());
       const ids = [...src];
       const ok = { ads: R() < 0.85, site: R() < 0.95, email: R() < 0.6, theme: R() < 0.8 };
-      out.push({ id: out.length, name: nm, type: R() < 0.85 ? type : (type === 'SaaS' ? 'E-com' : 'SaaS'), source: SOURCES.find(s => s.id === ids[Math.floor(R() * ids.length)]).name, ok, manualEmail: '', followers: Math.round(5000 + R() * 60000), ads: ok.ads ? Math.round(2 + R() * 20) : 0, score: Math.round(60 + R() * 38), keep: false });
+      const socials = ['Site', ...(R() < 0.8 ? ['Instagram'] : []), ...(R() < 0.65 ? ['TikTok'] : []), ...(R() < 0.3 ? ['LinkedIn'] : [])];
+      out.push({ id: out.length, name: nm, socials, type: R() < 0.85 ? type : (type === 'SaaS' ? 'E-com' : 'SaaS'), source: SOURCES.find(s => s.id === ids[Math.floor(R() * ids.length)]).name, ok, manualEmail: '', followers: Math.round(5000 + R() * 60000), ads: ok.ads ? Math.round(2 + R() * 20) : 0, score: Math.round(60 + R() * 38), keep: false });
     }
     return out.map(r => ({ ...r, keep: r.ok.email && r.ok.theme && r.ok.site }));
   };
@@ -91,7 +93,7 @@ export default function Collecte() {
   const patch = (id, p) => setRows(rs => rs.map(r => (r.id === id ? { ...r, ...p } : r)));
   const chosen = useMemo(() => (rows || []).filter(r => r.keep), [rows]);
   const addToBank = () => {
-    addMany(chosen.map(r => ({ name: r.name, type: r.type, theme, followers: r.followers, ads: r.ads, score: r.score, email: emailOk(r) })));
+    addMany(chosen.map(r => ({ socials: r.socials, name: r.name, type: r.type, theme, followers: r.followers, ads: r.ads, score: r.score, email: emailOk(r) })));
     setMsg(`${chosen.length} marque${chosen.length > 1 ? 's' : ''} ajoutée${chosen.length > 1 ? 's' : ''} à la banque, thème « ${theme} ». Elles apparaissent dans l’onglet Marques.`);
     setRows(rs => rs.filter(r => !r.keep));
   };
@@ -156,16 +158,17 @@ export default function Collecte() {
       {rows && (
         <div className="card">
           <h2>3. Relis et ajoute à la banque</h2>
-          <p className="muted" style={{ marginTop: 0 }}>Les marques qui passent les contrôles (site, email, thème) sont pré-cochées. Si l’email manque, tu peux le saisir toi-même après avoir regardé le site.</p>
+          <p className="muted" style={{ marginTop: 0 }}>« Réseaux trouvés » liste ce qu’on a pu déduire de son site et de ses comptes. Les marques qui passent les contrôles (site, email, thème) sont pré-cochées. Si l’email manque, tu peux le saisir toi-même après avoir regardé le site.</p>
           {rows.length === 0 ? <p className="muted">Tout a été ajouté. Relance une collecte sur un autre thème.</p> : (
             <>
               <div className="scroll"><table>
-                <thead><tr><th></th><th>Marque</th><th>Source</th><th>Pub active</th><th>Site</th><th>Thème confirmé</th><th>Email</th></tr></thead>
+                <thead><tr><th></th><th>Marque</th><th>Source</th><th>Réseaux trouvés</th><th>Pub active</th><th>Site</th><th>Thème confirmé</th><th>Email</th></tr></thead>
                 <tbody>{rows.map(r => (
                   <tr key={r.id}>
                     <td><input type="checkbox" checked={r.keep} onChange={e => patch(r.id, { keep: e.target.checked })} /></td>
                     <td><b>{r.name}</b> <span className="tag">{r.type}</span></td>
                     <td className="muted">{r.source}</td>
+                    <td className="muted">{r.socials.join(', ')}</td>
                     <td><Chk v={r.ok.ads} /></td><td><Chk v={r.ok.site} /></td><td><Chk v={r.ok.theme} /></td>
                     <td>{r.ok.email ? <span className="okc">✓ trouvé</span> : <input style={{ minWidth: 170 }} placeholder="saisir l’email" value={r.manualEmail} onChange={e => patch(r.id, { manualEmail: e.target.value })} />}</td>
                   </tr>))}</tbody>
