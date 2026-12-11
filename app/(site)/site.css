@@ -117,18 +117,18 @@ details p { margin: 10px 0 0; color: var(--muted); }
 /* Téléphone 3D */
 @font-face { font-family: Rd; src: url(/nun800.woff2); font-weight: 800; font-display: swap; }
 .p3-scene { perspective: 1800px; display: flex; justify-content: center; padding: 10px 0 0; height: 640px; }
-.p3-float { position: relative; width: 270px; height: 585px; transform-style: preserve-3d; transform: rotateX(4deg) rotateY(-30deg) rotateZ(1deg); animation: p3 9s ease-in-out infinite alternate; }
+.p3-float { position: relative; width: 270px; height: 585px; transform-style: preserve-3d; transform: rotateX(5deg) rotateY(-36deg) rotateZ(0deg); }
 @keyframes p3 { from { transform: rotateX(4deg) rotateY(-34deg) rotateZ(1deg); } to { transform: rotateX(6deg) rotateY(-20deg) rotateZ(0deg); } }
 .p3-body { position: absolute; inset: 0; transform-style: preserve-3d; }
 .p3-slice { position: absolute; inset: 0; border-radius: 52px; }
-.p3-front { position: absolute; inset: 0; border-radius: 52px; background: #000; padding: 7px; overflow: hidden; box-sizing: border-box; box-shadow: inset 0 0 0 1.5px #4a4d55; }
+.p3-front { position: absolute; inset: 0; border-radius: 52px; background: #000; padding: 7px; overflow: hidden; box-sizing: border-box; box-shadow: inset 0 0 0 1.5px #c9ccd2; }
 .p3-bt { position: absolute; width: 5px; transform-style: preserve-3d; }
-.p3-bt b { position: absolute; inset: 0; border-radius: 2px; background: #5d6068; }
+.p3-bt b { position: absolute; inset: 0; border-radius: 2px; background: #aeb2b9; }
 .p3-island { position: absolute; top: 15px; left: 50%; width: 82px; height: 24px; margin-left: -41px; border-radius: 14px; background: #000; }
 .p3-glass { position: absolute; inset: 0; border-radius: 52px; background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(255,255,255,.07) 100%); pointer-events: none; }
 .p3-shadow { position: absolute; left: -20px; right: -60px; bottom: -48px; height: 70px; background: radial-gradient(ellipse at center, rgba(8,14,40,.45), rgba(8,14,40,0) 70%); transform: translateZ(-40px) rotateX(80deg) translateY(30px); filter: blur(6px); }
 /* écran de verrouillage (540x1170 réduit) */
-.ls { position: relative; width: 540px; height: 1170px; transform: scale(.474); transform-origin: 0 0; border-radius: 95px; overflow: hidden; color: #fff; text-align: left; font-family: Inter, sans-serif; }
+.ls { position: relative; width: 540px; height: 1204px; transform: scale(.474); transform-origin: 0 0; border-radius: 95px; overflow: hidden; color: #fff; text-align: left; font-family: Inter, sans-serif; }
 .ls-bg { position: absolute; inset: 0; background: linear-gradient(180deg,#14306f 0%,#2b5fa8 30%,#6f8fb8 55%,#b9a0b4 80%,#e59a86 100%); }
 .ls-date { position: absolute; top: 118px; width: 100%; text-align: center; font-weight: 600; font-size: 25px; color: rgba(235,242,255,.8); }
 .ls-clock { position: absolute; top: 142px; width: 100%; text-align: center; font-family: Rd, Inter, sans-serif; font-weight: 800; font-size: 124px; line-height: 1.08; letter-spacing: -2px; color: rgba(225,236,255,.7); }
@@ -148,5 +148,4 @@ details p { margin: 10px 0 0; color: var(--muted); }
 .ls-cap { position: absolute; bottom: 92px; left: 70px; right: 70px; text-align: center; font-size: 12px; color: rgba(255,255,255,.75); }
 .ls-bar { position: absolute; bottom: 14px; left: 50%; width: 140px; height: 5px; margin-left: -70px; background: #fff; border-radius: 3px; }
 .p3-front .ls { margin: 0; }
-@media (prefers-reduced-motion: reduce) { .p3-float { animation: none; } }
 @media (max-width: 520px) { .p3-scene { height: 540px; } .p3-float { transform-origin: top center; scale: .86; } }

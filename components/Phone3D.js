@@ -61,8 +61,8 @@ export default function Phone3D() {
         <div className="p3-shadow" />
         <div className="p3-body">
           {slices.map(i => {
-            const l = 20 + (1 - Math.abs(i - T / 2) / (T / 2)) * 12;
-            return <div key={i} className="p3-slice" style={{ transform: `translateZ(${-T / 2 + i}px)`, background: `hsl(220 6% ${l}%)` }} />;
+            const l = 66 + (1 - Math.abs(i - T / 2) / (T / 2)) * 16;
+            return <div key={i} className="p3-slice" style={{ transform: `translateZ(${-T / 2 + i}px)`, background: `hsl(220 7% ${l}%)` }} />;
           })}
           <Button side="right" top={150} h={86} />
           <Button side="right" top={290} h={46} />
