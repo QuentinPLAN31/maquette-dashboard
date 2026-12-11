@@ -1,8 +1,11 @@
 import './globals.css';
-import Nav from '@/components/Nav';
 import { APP_NAME } from '@/lib/config';
 
-export const metadata = { title: APP_NAME + ' · maquette', description: 'Maquette du dashboard' };
+export const metadata = {
+  title: APP_NAME + ' · trouve des marques qui te paient pour tes vidéos',
+  description: 'Une banque de marques SaaS et e-commerce, un message prêt à envoyer, un seul tournage pour toutes tes vidéos. Sans commission.',
+};
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#12224a' };
 
 export default function RootLayout({ children }) {
   return (
@@ -12,10 +15,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet" />
       </head>
-      <body>
-        <Nav />
-        <main className="wrap">{children}</main>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
