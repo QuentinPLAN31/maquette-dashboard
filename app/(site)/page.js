@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Notifs from '@/components/Notifs';
+import Phone3D from '@/components/Phone3D';
 import Sky from '@/components/Sky';
 
 const CHANNELS = ['Email', 'Instagram', 'TikTok', 'LinkedIn', 'X', 'Studio vidéo', 'Prompteur', 'Suivi des accords'];
@@ -24,7 +24,7 @@ export default function Landing() {
           <p className="sub">Trouve les marques, contacte-les en un clic, tourne une seule fois.</p>
           <Link href="/onboarding" className="btn big white">Créer mon plan →</Link>
           <p className="mini-note">Accès anticipé · sans commission · sans carte bancaire</p>
-          <Notifs />
+          <Phone3D />
         </div>
       </section>
 

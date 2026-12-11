@@ -113,3 +113,21 @@ details p { margin: 10px 0 0; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .blob, .track, .notif.new { animation: none; } }
 @media (max-width: 860px) { .s-head.dark .s-nav { display: none; } .hero2 { padding-top: 100px; min-height: 0; padding-bottom: 20px; } }
 .btn.sm { white-space: nowrap; } @media (max-width: 520px) { .s-head .btn.sm { padding: 8px 12px; font-size: 13px; } }
+
+/* Téléphone 3D */
+.p3-scene { perspective: 1800px; display: flex; justify-content: center; padding: 10px 0 0; height: 640px; }
+.p3-float { position: relative; width: 270px; height: 585px; transform-style: preserve-3d; transform: rotateX(4deg) rotateY(-30deg) rotateZ(1deg); animation: p3 9s ease-in-out infinite alternate; }
+@keyframes p3 { from { transform: rotateX(4deg) rotateY(-34deg) rotateZ(1deg); } to { transform: rotateX(6deg) rotateY(-20deg) rotateZ(0deg); } }
+.p3-body { position: absolute; inset: 0; transform-style: preserve-3d; }
+.p3-slice { position: absolute; inset: 0; border-radius: 52px; }
+.p3-front { position: absolute; inset: 0; border-radius: 52px; background: #05070d; border: 7px solid #05070d; overflow: hidden; box-shadow: inset 0 0 0 1.5px #3a3f4a; }
+.p3-video { width: 100%; height: 100%; object-fit: cover; border-radius: 45px; display: block; background: #14306f; }
+.p3-glass { position: absolute; inset: 0; border-radius: 45px; background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.08) 100%); pointer-events: none; }
+.p3-btn { position: absolute; right: -3px; width: 4px; border-radius: 2px; background: #6f737b; transform: translateZ(0); }
+.p3-btn.b1 { top: 130px; height: 30px; right: auto; left: -3px; }
+.p3-btn.b2 { top: 175px; height: 56px; right: auto; left: -3px; }
+.p3-btn.b3 { top: 245px; height: 56px; right: auto; left: -3px; }
+.p3-btn.b4 { top: 200px; height: 90px; }
+.p3-shadow { position: absolute; left: -20px; right: -60px; bottom: -48px; height: 70px; background: radial-gradient(ellipse at center, rgba(8,14,40,.45), rgba(8,14,40,0) 70%); transform: translateZ(-40px) rotateX(80deg) translateY(30px); filter: blur(6px); }
+@media (prefers-reduced-motion: reduce) { .p3-float { animation: none; } }
+@media (max-width: 520px) { .p3-scene { height: 540px; } .p3-float { transform-origin: top center; scale: .86; } }
