@@ -20,7 +20,14 @@ export default function Landing() {
           {RATING ? (
             <div className="rating">
               <span className="stars">{[0, 1, 2, 3, 4].map(i => <b key={i}><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l3 7 7.500.6-5.700 4.900 1.800 7.300L12 17.800 5.400 21.800l1.800-7.300L1.500 9.600 9 9z" /></svg></b>)}</span>
-              <span className="score">{RATING.score}/5</span><em className="sep dark" /><span className="rlab">{RATING.label}</span>
+              <span className="score">{RATING.score}/5</span>
+              {(RATING.count || RATING.source) && <em className="sep dark" />}
+              {(RATING.count || RATING.source) && (
+                <span className="rlab">
+                  {RATING.verified && <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 1.800l2.500 1.700 3-.1 1.200 2.800 2.600 1.600-.6 3 1.100 2.800-2.100 2.200-.5 3-3 .8-2.100 2.200L12 20.500l-2.700 1.300-2.100-2.200-3-.8-.5-3-2.100-2.200 1.100-2.800-.6-3 2.600-1.600L6.500 3.400l3 .1z" /><path d="M8 12.200l2.800 2.800 5.200-5.600" fill="none" stroke="#2a48dc" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                  {RATING.verified ? t.verified.replace('{s}', RATING.source) : t.reviews.replace('{n}', RATING.count).replace('{s}', RATING.source)}
+                </span>
+              )}
             </div>
           ) : (
           <div className="trust">

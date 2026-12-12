@@ -220,3 +220,12 @@ details p { margin: 10px 0 0; color: var(--muted); }
 .rating .sep.dark { height: 28px !important; }
 .rating .rlab { font-size: 19px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 520px) { .rating .stars b { width: 32px !important; height: 32px !important; } .rating .stars b svg { width: 20px; height: 20px; } .rating .score { font-size: 20px !important; } .rating .rlab { font-size: 16px; } }
+
+.rating { gap: 12px 16px !important; }
+.rating .stars { gap: 3px !important; }
+.rating .stars b { width: 42px !important; height: 42px !important; border-radius: 0 !important; }
+.rating .stars b svg { width: 30px; height: 30px; }
+.rating .score { font-size: 25px !important; font-weight: 700 !important; }
+.rating .sep.dark { height: 30px !important; background: rgba(255,255,255,.4) !important; }
+.rating .rlab { font-size: 25px !important; font-weight: 500 !important; gap: 10px !important; }
+@media (max-width: 520px) { .rating .stars b { width: 32px !important; height: 32px !important; } .rating .stars b svg { width: 23px; height: 23px; } .rating .score, .rating .rlab { font-size: 19px !important; } .rating .rlab svg { width: 22px; height: 22px; } }
