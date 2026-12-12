@@ -344,3 +344,9 @@ main > section, .lp-sections > section { position: relative; }
 .how .s-in, #questions > * { position: relative; z-index: 1; }
 .how::before { content: ''; position: absolute; width: 460px; height: 380px; left: -170px; top: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(91,123,255,.42), rgba(109,139,255,.14) 60%, transparent); filter: blur(34px); pointer-events: none; }
 #questions::after { content: ''; position: absolute; width: 480px; height: 400px; right: -180px; top: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,128,96,.34), rgba(167,120,255,.16) 62%, transparent); filter: blur(34px); pointer-events: none; }
+
+.how::before { width: 760px !important; height: 620px !important; left: -260px !important; top: 8% !important; background: radial-gradient(closest-side, rgba(70,105,255,.78), rgba(109,139,255,.34) 62%, transparent) !important; filter: blur(40px) !important; }
+#questions::after { width: 780px !important; height: 640px !important; right: -280px !important; top: 6% !important; background: radial-gradient(closest-side, rgba(255,120,92,.7), rgba(167,120,255,.34) 62%, transparent) !important; filter: blur(40px) !important; }
+.tpimg { width: 190px; height: 36px; }
+.tpimg .tpgrey { display: none; }
+.tpimg .tpfull { clip-path: none !important; }

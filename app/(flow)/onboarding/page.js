@@ -179,22 +179,23 @@ export default function Onboarding() {
           )}
 
           {S.t === 'info' && S.id === 'explain' && (
-            <section>
+            <section className="fexplain">
               <p className="fk">{S.k}</p>
               <h1>{S.title}</h1>
-              <p className="flead">Des entreprises paient des gens comme toi pour présenter leur produit dans une courte vidéo face caméra. C’est tout.</p>
+              <p className="flead">Des entreprises paient des créateurs pour présenter leur produit dans une courte vidéo face caméra.</p>
               <ul className="fwho">
-                <li><span>💻</span><p><b>Les services en ligne (SaaS)</b> : des logiciels qu’on utilise par abonnement, comme Shopify ou HubSpot. Ils ont besoin de voix pour expliquer ce qu’ils font.</p></li>
-                <li><span>🛍️</span><p><b>Les boutiques en ligne</b> : beauté, mode, déco… elles veulent montrer leurs produits en situation.</p></li>
-                <li><span>🎬</span><p><b>Pas à l’aise face caméra ?</b> Filtres, fond flou, retouches, ou visage généré par IA : on te propose des solutions dans l’app.</p></li>
+                <li><span>💻</span><p><b>Services en ligne (SaaS)</b> Des logiciels par abonnement, comme Shopify ou HubSpot.</p></li>
+                <li><span>🛍️</span><p><b>Boutiques en ligne</b> Beauté, mode, déco : leurs produits en situation.</p></li>
+                <li><span>🎬</span><p><b>Pas à l’aise face caméra ?</b> Filtres, fond flou ou visage généré par IA.</p></li>
               </ul>
               <div className="fpay">
                 <div><b>30 €</b><span>par vidéo</span></div>
                 <i>×</i>
                 <div><b>20</b><span>vidéos par mois</span></div>
                 <i>=</i>
-                <div className="gold"><b>600 €</b><span>chaque mois, avec quelques marques</span></div>
+                <div className="gold"><b>600 €</b><span>par mois et par marque</span></div>
               </div>
+              <p className="fperf">La plupart des marques paient à la performance : selon les vues ou les inscrits que ta vidéo rapporte. Il n’y a pas de plafond, une vidéo qui marche peut rapporter bien plus que 30 €.</p>
             </section>
           )}
 
@@ -267,9 +268,8 @@ export default function Onboarding() {
                   <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
                   <div><b>{rhythm[0]}</b><span>{rhythm[1]}</span></div>
                 </div>
-                <p className="flevel">Un seul tournage prépare plusieurs vidéos : le rythme est plus léger qu’il n’y paraît.</p>
-                <p className="fnote">Estimation sur la base de {PAY} € par vidéo. Tes tarifs réels dépendront de chaque marque.</p>
               </div>
+              <p className="fout">Un seul tournage prépare plusieurs vidéos : le rythme est plus léger qu’il n’y paraît.</p>
             </section>
           )}
 
@@ -328,24 +328,23 @@ export default function Onboarding() {
             <section>
               <p className="fk">{S.k}</p>
               <h1>Crée ton compte pour garder ton plan</h1>
-              <p className="fsub">Ton plan et tes marques t’attendent dans ton espace. Le tarif t’est indiqué avant tout paiement.</p>
               <div className="fcard fform">
                 <label>Ton prénom<input value={first} onChange={e => setFirst(e.target.value)} autoComplete="given-name" /></label>
                 <label>Ton email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
               </div>
               <div className="fguar">
-                <span className="fshield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
+                <span className="f48">48 h</span>
                 <div><b>Remboursable sous 48 h</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div>
               </div>
             </section>
           )}
 
           {S.t === 'promise' && (
-            <section>
-              <span className="fshield big"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
-              <p className="fk">{S.k}</p>
-              <h1>On a une promesse à te faire.</h1>
-              <p className="fsub big">Si l’outil ne te convient pas, on te rembourse <b>intégralement</b> dans les <b>48 heures</b> qui suivent ton paiement, sans justification.</p>
+            <section className="fpromise">
+              <p className="fk">Satisfait ou remboursé</p>
+              <div className="f48giant">48 h</div>
+              <h1>pour te faire rembourser.</h1>
+              <p className="fsub big">Si l’outil ne te convient pas, tu es remboursé intégralement, sans avoir à te justifier.</p>
               <div className="fnav" style={{ justifyContent: 'flex-start' }}><button type="button" className="fnext" onClick={next}>J’ai compris →</button></div>
             </section>
           )}
@@ -353,7 +352,7 @@ export default function Onboarding() {
           {S.t === 'pricing' && (
             <section>
               <div className="fguar big">
-                <span className="fshield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
+                <span className="f48">48 h</span>
                 <div><b>Pas satisfait ? On te rembourse intégralement.</b><span className="ftag">Garantie 48 h</span><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Voir les conditions</Link></p></div>
               </div>
               <h1>Choisis ton plan.</h1>
@@ -386,7 +385,7 @@ export default function Onboarding() {
             <div className="fmodal" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) setPay(false); }}>
               <div className="fmodal-in">
                 <div className="fmodal-h"><b>{plan.name} · {plan.price},00 €</b><button type="button" aria-label="Fermer" onClick={() => setPay(false)}>×</button></div>
-                <div className="fguar"><span className="fshield sm">✓</span><div><b>Satisfait ou remboursé.</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div></div>
+                <div className="fguar"><span className="f48">48 h</span><div><b>Satisfait ou remboursé.</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div></div>
                 <div className="fmodal-card">
                   <p className="fmodal-name">S’abonner à {APP_NAME}</p>
                   <p className="fmodal-price">{plan.price},00 €</p>

@@ -51,7 +51,7 @@ export default function Landing() {
           <Link href="/onboarding" className="btn big white">{t.main}</Link>
           {RATING ? (
             <div className="rating">
-              <span className="tpimg"><img src="/trustpilot-stars.png" alt="" className="tpgrey" /><img src="/trustpilot-stars.png" alt="" className="tpfull" style={{ clipPath: `inset(0 ${Math.max(0, 100 - (parseFloat(RATING.score) / 5) * 100)}% 0 0)` }} /></span>
+              <span className="tpimg"><img src="/trustpilot-stars.png" alt="" className="tpfull" /></span>
               <span className="score">{RATING.score}/5</span>
               {(RATING.count || RATING.source) && <em className="sep dark" />}
               {(RATING.count || RATING.source) && (
