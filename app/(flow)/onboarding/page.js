@@ -375,7 +375,7 @@ export default function Onboarding() {
               {TESTIMONIALS.length > 0 && (
                 <>
                   <h2 className="fh2">Ce qu’ils en disent</h2>
-                  <div className="ftesti">{TESTIMONIALS.map(t => <div className="fcard" key={t.name}><p>« {t.text} »</p><b>{t.name} <span className="fstarsy">{'★'.repeat(t.stars || 5)}</span></b></div>)}</div>
+                  <div className="ftesti">{TESTIMONIALS.map(t => <div className="fcard ftcard" key={t.name}>{t.photo ? <img src={t.photo} alt="" /> : <i>{t.name[0]}</i>}<div><p>« {t.text} »</p><b>{t.name}{t.example && process.env.NODE_ENV === 'production' && <em className="ex-tag">Exemple</em>} <span className="tpmini"><img src="/trustpilot-stars.png" alt="" style={{ clipPath: `inset(0 ${100 - ((t.stars || 5) / 5) * 100}% 0 0)` }} /></span></b></div></div>)}</div>
                 </>
               )}
             </section>

@@ -5,6 +5,8 @@ import Sky from '@/components/Sky';
 import { useLang } from '@/components/LangProvider';
 import { RATING } from '@/lib/config';
 import { DICT } from '@/lib/i18n';
+import { TESTIMONIALS } from '@/lib/testimonials';
+import { USERS_COUNT } from '@/lib/config';
 import { LOGOS } from '@/lib/logos';
 import { useEffect, useRef, useState } from 'react';
 
@@ -48,7 +50,15 @@ export default function Landing() {
           <span className="tagline">{t.tag}</span>
           <h1>{t.h1a}<br /><em>{t.h1b}</em></h1>
           <p className="sub">{t.sub}</p>
-          <Link href="/onboarding" className="btn big white">{t.main}</Link>
+          <div className="cta-row">
+            <Link href="/onboarding" className="btn big white">{t.main}</Link>
+            {(USERS_COUNT || TESTIMONIALS.some(x => !x.example)) && (
+              <div className="proof">
+                {TESTIMONIALS.some(x => !x.example) && <span className="proof-av">{TESTIMONIALS.filter(x => !x.example).slice(0, 5).map(x => x.photo ? <img key={x.name} src={x.photo} alt="" /> : <b key={x.name}>{x.name[0]}</b>)}</span>}
+                {USERS_COUNT && <span className="proof-t">{(t.proof || DICT.fr.proof).replace('{n}', USERS_COUNT)}</span>}
+              </div>
+            )}
+          </div>
           {RATING ? (
             <div className="rating">
               <span className="tpimg"><img src="/trustpilot-stars.png" alt="" className="tpfull" /></span>
@@ -96,6 +106,23 @@ export default function Landing() {
           </ol>
         </div>
       </section>
+
+      {TESTIMONIALS.length > 0 && (
+        <section className="testi sec-sep">
+          <div className="s-in">
+            <h2>{t.testiT || DICT.fr.testiT}</h2>
+            <div className="testi-grid">
+              {TESTIMONIALS.map(x => (
+                <figure key={x.name} className="testi-card">
+                  {x.photo ? <img src={x.photo} alt="" /> : <b>{x.name[0]}</b>}
+                  <blockquote>« {x.text} »</blockquote>
+                  <figcaption>{x.name}{x.example && process.env.NODE_ENV === 'production' && <em className="ex-tag">Exemple</em>} <span className="tpmini"><img src="/trustpilot-stars.png" alt="" style={{ clipPath: `inset(0 ${100 - ((x.stars || 5) / 5) * 100}% 0 0)` }} /></span></figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="questions" className="block alt">
         <div className="s-in faq-grid">

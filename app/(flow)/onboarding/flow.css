@@ -283,3 +283,10 @@ body:has(.flow-page) { background: #0a0b0f; }
 .fout { margin: 34px 0 6px; font-size: 21px; line-height: 1.45; font-weight: 600; color: #fff; text-align: center; }
 
 /* Nuages plus grands et plus présents (landing) */
+
+.f48giant { background: linear-gradient(180deg, #6d8bff 0%, #a78bfa 45%, #ff9a7a 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }
+.ftcard { display: flex; gap: 14px; align-items: flex-start; }
+.ftcard img, .ftcard i { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #2a3358; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; }
+.tpmini { display: inline-block; width: 92px; height: 17px; margin-left: 10px; vertical-align: -3px; } .tpmini img { width: 100%; height: 100%; display: block; }
+.ex-tag { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #fff3cd; color: #7a5a00; vertical-align: 2px; }
+.ftcard .tpmini img { width: 100%; height: 100%; border-radius: 0; background: none; }
