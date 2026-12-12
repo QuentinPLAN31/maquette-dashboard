@@ -18,14 +18,24 @@ export default function Home() {
   ];
   return (
     <>
-      <h1>Bienvenue 👋</h1>
-      <p className="muted">Trouve des marques, contacte-les, tourne une fois et laisse l’outil monter toutes les variantes.</p>
+      <div className="welcome">
+        <div>
+          <p className="welcome-k">Ton espace</p>
+          <h1>Bienvenue</h1>
+          <p>Trouve des marques, contacte-les, tourne une fois et laisse l’outil monter toutes les variantes.</p>
+        </div>
+        <div className="welcome-prog">
+          <b>{steps.filter(x => x[2]).length}<small>/{steps.length}</small></b>
+          <span>étapes faites</span>
+          <div className="bar"><i style={{ width: (steps.filter(x => x[2]).length / steps.length) * 100 + '%' }} /></div>
+        </div>
+      </div>
 
       <div className="card">
         <h2>Premiers pas</h2>
-        {steps.map(([l, h, ok]) => (
+        {steps.map(([l, h, ok], i) => (
           <div className="check" key={l}>
-            <span className={ok ? 'okc' : 'muted'}>{ok ? '●' : '○'}</span>
+            <span className={'stepn' + (ok ? ' ok' : '')}>{ok ? '✓' : i + 1}</span>
             <span className={ok ? 'done' : ''} style={{ flex: 1 }}>{l}</span>
             {!ok && <Link href={h} className="btn sm">Commencer</Link>}
           </div>

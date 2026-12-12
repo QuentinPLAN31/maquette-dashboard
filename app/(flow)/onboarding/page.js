@@ -10,7 +10,8 @@ import './flow.css';
 
 const EMOJI = { Finance: '💶', Productivité: '⚡', Marketing: '📣', Création: '🎨', Beauté: '💄', 'Sport & bien-être': '🏃', Mode: '👗', 'Maison & déco': '🏠', Alimentation: '🍎', Éducation: '🎓' };
 // Hypothèses fictives de la maquette, annoncées comme telles à l’écran.
-const PAY = 30;
+const payFor = g => (g < 1000 ? 30 : g < 3000 ? 40 : g < 6000 ? 60 : 80);
+const TIERS = [[300, 'Tes premiers revenus', 'Un excellent palier pour valider la méthode.'], [1000, 'Un vrai complément', 'De quoi payer tes abonnements et tes sorties.'], [2000, 'Un revenu d’appoint solide', 'Le loyer d’un petit appartement, couvert par tes vidéos.'], [4000, 'Un salaire à temps plein', 'Tes vidéos deviennent ton revenu principal.'], [7000, 'Mieux qu’un salaire', 'Un niveau que peu de gens atteignent en quelques mois.'], [Infinity, 'Un autre niveau', 'Tu vises haut : le rythme sera soutenu, mais l’outil est fait pour ça.']];
 const PER_BRAND = 4;
 const HOURS_PER_VIDEO = 1.5;
 const fmt = n => n.toLocaleString('fr-FR');
@@ -18,8 +19,8 @@ const fmt = n => n.toLocaleString('fr-FR');
 const SCREENS = [
   { t: 'single', id: 'dream', k: 'Ce qui te fait avancer', q: 'Quel est ton rêve ultime ?', custom: true,
     opts: [['1000', 'Faire mes premiers 1 000 €'], ['libre', 'Être libre financièrement'], ['parents', 'Mettre mes parents à la retraite'], ['travail', 'Quitter mon travail'], ['etudes', 'Arrêter les études']] },
-  { t: 'info', id: 'proof', k: 'Tu n’es pas le premier', title: 'Tu n’es pas le premier à te lancer.',
-    body: 'Beaucoup de créateurs démarrent là où tu en es : sans audience, avec un simple téléphone. Ce qui change tout : savoir à qui écrire, et ne tourner qu’une fois.', btn: 'Continuer' },
+  { t: 'info', id: 'proof', k: 'Pour démarrer', title: 'Un simple téléphone suffit pour commencer.',
+    body: 'Beaucoup de créateurs démarrent sans audience et sans matériel. Tu filmes une fois, l’outil monte les variantes, et tu les proposes aux marques.', btn: 'Continuer' },
   { t: 'single', id: 'exp', k: 'Ton parcours', q: 'Depuis combien de temps tu crées du contenu ?',
     opts: [['jamais', 'Je n’en ai jamais fait', 'Tu démarres au meilleur moment. La plupart des créateurs qui avancent ont commencé exactement comme toi.'],
       ['moins1', 'Depuis moins d’un an', 'Tu as déjà fait le plus dur : te lancer devant la caméra. On s’occupe du reste.'],
@@ -30,7 +31,7 @@ const SCREENS = [
       ['petite', 'Moins de 1 000 abonnés', 'C’est un bon début : les marques cherchent aussi de petits comptes, plus proches de leur public.'],
       ['moyenne', 'Entre 1 000 et 10 000 abonnés', 'Ton audience est un vrai atout pour négocier un meilleur tarif.'],
       ['grande', 'Plus de 10 000 abonnés', 'Tu peux viser des marques plus grandes et des tarifs plus élevés dès le départ.']] },
-  { t: 'info', id: 'explain', k: 'En trente secondes', title: 'Une collaboration de marque, c’est quoi ?',
+  { t: 'info', id: 'explain', k: 'En trente secondes', title: 'Concrètement, comment tu es payé ?',
     body: 'Un service en ligne (SaaS), c’est un logiciel qu’on utilise par abonnement : Notion, Canva, Shopify… Ces entreprises paient des créateurs pour le montrer en vidéo. Les marques e-commerce (beauté, mode, déco) font pareil avec leurs produits. Tu tournes une fois, l’outil monte plusieurs variantes.',
     point: ['1', 'Le revenu se répète', 'Une marque qui commande 4 vidéos par mois à 30 € rapporte 120 € chaque mois. Avec 5 marques, ça fait 600 € par mois. Exemple chiffré, pas une promesse.'], btn: 'Compris' },
   { t: 'info', id: 'almost', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
@@ -88,12 +89,13 @@ export default function Onboarding() {
 
   const hours = a.hours || 10;
   const goal = a.goal;
+  const PAY = payFor(goal);
   const videosNeeded = Math.ceil(goal / PAY);
   const brandsNeeded = Math.ceil(videosNeeded / PER_BRAND);
-  const capacity = Math.max(1, Math.round((hours * 4.3) / HOURS_PER_VIDEO));
-  const ratio = videosNeeded / capacity;
-  const level = ratio <= 0.6 ? 0 : ratio <= 1 ? 1 : 2;
-  const LV = [['Accessible', '#4ade80'], ['Réaliste', '#7b97ff'], ['Ambitieux', '#ff8a6a']][level];
+  const perDay = videosNeeded / 30;
+  const rD = Math.round(perDay), rI = Math.round(1 / perDay);
+  const rhythm = perDay >= 0.85 ? [rD === 1 ? '1 / jour' : rD + ' / jour', rD === 1 ? 'une vidéo par jour' : rD + ' vidéos par jour'] : ['1 / ' + rI + ' j', 'une vidéo tous les ' + rI + ' jours'];
+  const tier = TIERS.find(t => goal < t[0]);
   const focus = a.themes.length ? a.themes : GENERAL;
   const suggested = useMemo(() => all.filter(b => focus.includes(b.theme)).sort((x, y) => y.score - x.score).slice(0, 6), [all, a.themes]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -128,7 +130,6 @@ export default function Onboarding() {
   })();
   const barPct = Math.round(((step + 1) / SCREENS.length) * 100);
   const goalLabel = goal >= 10000 ? '10 000 € +' : fmt(goal) + ' €';
-  const levelMsg = ['Atteignable avec le temps que tu indiques, à condition de contacter régulièrement des marques.', 'Réaliste, mais il faudra tenir un bon rythme de contact et de tournage.', 'Ambitieux : commence par un palier plus bas, tu pourras monter ensuite.'][level];
 
   return (
     <div className="flow-page">
@@ -164,14 +165,17 @@ export default function Onboarding() {
             <section>
               <p className="fk">{S.k}</p>
               <h1>{S.title}</h1>
-              <div className="fduo">
-                <div className="fkind saas"><span className="fkico">💻</span><b>Les services en ligne (SaaS)</b><p>Des logiciels qu’on utilise par abonnement : Notion, Canva, Shopify… Ces entreprises paient des créateurs pour les montrer en vidéo.</p></div>
-                <div className="fkind shop"><span className="fkico">🛍️</span><b>Les marques e-commerce</b><p>Beauté, mode, déco… Elles font pareil avec leurs produits.</p></div>
-              </div>
-              <div className="frev">
-                <p className="frev-k">Le revenu se répète</p>
-                <div className="frev-row"><span>1 marque · 4 vidéos × 30 €</span><i>→</i><b>120 € / mois</b></div>
-                <div className="frev-row"><span>5 marques</span><i>→</i><b>600 € / mois</b></div>
+              <p className="flead">Des entreprises paient des gens comme toi pour présenter leur produit dans une courte vidéo face caméra. C’est tout.</p>
+              <ul className="fwho">
+                <li><span>💻</span><p><b>Les services en ligne (SaaS)</b> : des logiciels qu’on utilise par abonnement, comme Notion ou Canva. Ils ont besoin de voix pour expliquer ce qu’ils font.</p></li>
+                <li><span>🛍️</span><p><b>Les boutiques en ligne</b> : beauté, mode, déco… elles veulent montrer leurs produits en situation.</p></li>
+              </ul>
+              <div className="fpay">
+                <div><b>30 €</b><span>par vidéo</span></div>
+                <i>×</i>
+                <div><b>4</b><span>vidéos par mois</span></div>
+                <i>=</i>
+                <div className="gold"><b>120 €</b><span>chaque mois, avec une seule marque</span></div>
               </div>
             </section>
           )}
@@ -183,8 +187,8 @@ export default function Onboarding() {
               {S.body && <p className="fsub big">{S.body}</p>}
               {S.id === 'proof' && (
                 <div className="fpath">
-                  {[['📱', 'Ton téléphone'], ['🎬', 'Un tournage'], ['🧩', 'Des variantes'], ['🤝', 'Des marques']].map(([e, l], i) => (
-                    <div key={l} className={'fnode n' + i}><span>{e}</span><b>{l}</b></div>
+                  {[['📱', 'Ton téléphone', 'Tu filmes'], ['🎬', 'Un tournage', 'Une seule fois'], ['🧩', 'Des variantes', 'Montées pour toi'], ['🤝', 'Des marques', 'Tu les leur proposes']].map(([e, l, c], i) => (
+                    <div key={l} className={'fnode n' + i}><span>{e}</span><b>{l}</b><small>{c}</small></div>
                   ))}
                 </div>
               )}
@@ -196,7 +200,7 @@ export default function Onboarding() {
             <section>
               <p className="fk">{S.k}</p>
               <h1>{S.title}</h1>
-              <p className="fsub big">Tu ne tournes pas chaque vidéo : tu filmes des morceaux, et l’outil les assemble tout seul.</p>
+              <p className="fsub big">Pour publier {rhythm[1]}, tu ne tournes pas chaque vidéo : tu filmes des morceaux, et l’outil les assemble tout seul.</p>
               <div className="fvar">
                 {[['4', 'accroches'], ['3', 'contenus'], ['2', 'offres'], ['2', 'conclusions']].map(([n, l], i) => (
                   <Fragment key={l}><div className={'fvt c' + i}><b>{n}</b><span>{l}</span></div>{i < 3 && <i className="fx">×</i>}</Fragment>
@@ -240,11 +244,12 @@ export default function Onboarding() {
                 </div>
                 <input type="range" min="100" max="10000" step="100" value={goal} onChange={e => set('goal', +e.target.value)} style={{ '--p': ((goal - 100) / 9900) * 100 + '%' }} aria-label="Objectif mensuel" />
                 <div className="fscale"><span>100 €</span><span>10 000 € +</span></div>
+                <p className="ftier"><b>{tier[1]}</b> · {tier[2]}</p>
                 <div className="fstat2">
                   <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
-                  <div><b>{brandsNeeded}</b><span>marque{brandsNeeded > 1 ? 's' : ''} à {PER_BRAND} vidéos</span></div>
+                  <div><b>{rhythm[0]}</b><span>{rhythm[1]}</span></div>
                 </div>
-                <p className="flevel">{levelMsg}</p>
+                <p className="flevel">Un seul tournage prépare plusieurs vidéos : le rythme est plus léger qu’il n’y paraît.</p>
                 <p className="fnote">Estimation sur la base de {PAY} € par vidéo. Tes tarifs réels dépendront de chaque marque.</p>
               </div>
             </section>
@@ -277,12 +282,12 @@ export default function Onboarding() {
               <p className="fk">{S.k}</p>
               <h1>Ton plan est prêt.</h1>
               <div className="fcard fhero">
-                <span className="fbadge" style={{ color: LV[1], borderColor: LV[1] + '66', background: LV[1] + '18' }}>{LV[0]}</span>
                 <div className="fmoney big">{goalLabel}</div>
+                <p className="ftier c"><b>{tier[1]}</b></p>
                 <p className="fhero-sub">par mois, dans 3 mois</p>
                 <div className="fstats">
                   <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
-                  <div><b>{brandsNeeded}</b><span>marque{brandsNeeded > 1 ? 's' : ''} à contacter</span></div>
+                  <div><b>{rhythm[0]}</b><span>{rhythm[1]}</span></div>
                   <div><b>1</b><span>seul tournage, plusieurs variantes</span></div>
                 </div>
               </div>

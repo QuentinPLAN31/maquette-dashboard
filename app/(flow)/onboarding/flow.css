@@ -200,3 +200,24 @@
 
 .fx.eq { flex: 1 1 100%; text-align: center; font-size: 30px; margin-top: 4px; }
 @media (max-width: 560px) { .fx.eq { display: block; } }
+
+/* v6 : explain sans cadres, tiers, variantes plus sobres */
+.fnode small { display: block; margin-top: 4px; color: #8a91a3; font-size: 13px; }
+.fnode.n1 span, .fnode.n2 span, .fnode.n3 span { background: linear-gradient(135deg, #1d3fd6, #6d8bff); box-shadow: 0 12px 30px rgba(61,95,255,.35); }
+.fnode.n3 span { background: linear-gradient(135deg, #c98a1a, #f6c452); box-shadow: 0 12px 30px rgba(246,196,82,.3); }
+.flead { font-size: 22px; line-height: 1.45; color: #fff; margin: -8px 0 8px; font-weight: 500; letter-spacing: -.01em; max-width: 620px; }
+.fwho { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 20px; }
+.fwho li { display: flex; gap: 16px; align-items: flex-start; }
+.fwho li span { font-size: 28px; line-height: 1.2; }
+.fwho p { margin: 0; color: #aab1c2; font-size: 17px; line-height: 1.55; }
+.fwho b { color: #fff; }
+.fpay { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; margin-top: 38px; padding-top: 28px; border-top: 1px solid #1d2028; }
+.fpay div b { display: block; font-family: Unbounded, sans-serif; font-size: 34px; color: #fff; letter-spacing: -.02em; }
+.fpay div span { color: #8a91a3; font-size: 14px; }
+.fpay i { font-style: normal; font-size: 24px; color: #5f6677; }
+.fpay .gold b { background: linear-gradient(180deg, #fff1b8, #f6c452 55%, #c98a1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ftier { margin: 18px 0 0; color: #c4c9d6; font-size: 16px; line-height: 1.5; }
+.ftier b { color: #f6c452; font-weight: 700; }
+.ftier.c { text-align: center; margin: 6px 0 0; }
+.fvt.c0, .fvt.c1, .fvt.c2, .fvt.c3 { background: linear-gradient(160deg, #1d3fd6, #4766ee); }
+.fvt.c1 { filter: brightness(1.0); }
