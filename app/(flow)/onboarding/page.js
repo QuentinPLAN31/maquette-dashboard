@@ -1,5 +1,8 @@
 'use client';
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { PLANS, PLAN_PERKS, APP_NAME } from '@/lib/config';
+import { TESTIMONIALS } from '@/lib/testimonials';
+import { DICT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useBrands } from '@/lib/useBrands';
@@ -54,6 +57,8 @@ const SCREENS = [
   { t: 'calc', id: 'calc', k: 'Calcul en cours' },
   { t: 'plan', id: 'plan', k: 'Ton plan' },
   { t: 'account', id: 'account', k: 'Dernière étape' },
+  { t: 'promise', id: 'promise', k: 'Avant d’aller plus loin' },
+  { t: 'pricing', id: 'pricing', k: 'Ton offre' },
 ];
 const LIKERT = ['Pas du tout', 'Plutôt non', 'Je ne sais pas', 'Plutôt oui', 'Complètement'];
 const CALC_STEPS = ['Analyse de tes réponses', 'Identification de tes univers', 'Croisement avec les marques qui paient', 'Assemblage de ta projection'];
@@ -84,6 +89,14 @@ export default function Onboarding() {
 
   const S = SCREENS[step];
   const set = (k, v) => setA(p => ({ ...p, [k]: v }));
+  const [planId, setPlanId] = useState('m3');
+  const [pay, setPay] = useState(false);
+  const plan = PLANS.find(p => p.id === planId);
+  const startPay = () => {
+    if (!plan.link) return;
+    const u = plan.link + (plan.link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(email.trim());
+    window.location.href = u;
+  };
   const next = () => setStep(s => Math.min(s + 1, SCREENS.length - 1));
   const back = () => setStep(s => Math.max(s - 1, 0));
 
@@ -116,7 +129,7 @@ export default function Onboarding() {
       if (!r.ok) throw new Error('Erreur ' + r.status);
     } catch (e) { setBusy(false); setErr('L’inscription n’a pas fonctionné. Réessaie dans un instant.'); return; }
     setMine(a.themes); setProfile(profile); setDone(true);
-    router.push('/merci');
+    next();
   };
 
   const curOpt = S.opts && S.opts.find(o => o[0] === a[S.id]);
@@ -322,7 +335,67 @@ export default function Onboarding() {
             </section>
           )}
 
-          {!['likert', 'account'].includes(S.t) && (
+          {S.t === 'promise' && (
+            <section>
+              <span className="fshield big"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
+              <p className="fk">{S.k}</p>
+              <h1>On a une promesse à te faire.</h1>
+              <p className="fsub big">Si l’outil ne te convient pas, on te rembourse <b>intégralement</b> dans les <b>48 heures</b> qui suivent ton paiement, sans justification.</p>
+              <div className="fnav" style={{ justifyContent: 'flex-start' }}><button type="button" className="fnext" onClick={next}>J’ai compris →</button></div>
+            </section>
+          )}
+
+          {S.t === 'pricing' && (
+            <section>
+              <div className="fguar big">
+                <span className="fshield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
+                <div><b>Pas satisfait ? On te rembourse intégralement.</b><span className="ftag">Garantie 48 h</span><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Voir les conditions</Link></p></div>
+              </div>
+              <h1>Choisis ton plan.</h1>
+              <div className="fplans">
+                {PLANS.map(p => (
+                  <button type="button" key={p.id} className={'fplan' + (planId === p.id ? ' on' : '')} onClick={() => setPlanId(p.id)}>
+                    {p.best && <span className="fplan-badge">Recommandé</span>}
+                    <span className="fplan-radio">{planId === p.id ? '✓' : ''}</span>
+                    <div className="fplan-l"><b>{p.name}</b><span>{p.price} € {p.unit}</span></div>
+                    <div className="fplan-r">{p.days ? <><b>{(p.price / p.days).toFixed(2).replace('.', ',')} €</b><span>/ jour</span></> : <><b>À vie</b><span>sans renouvellement</span></>}</div>
+                  </button>
+                ))}
+              </div>
+              <ul className="fperks">{PLAN_PERKS.map(x => <li key={x}>✓ {x}</li>)}</ul>
+              <button type="button" className="fnext full" onClick={() => setPay(true)}>Continuer</button>
+
+              <h2 className="fh2">Questions fréquentes</h2>
+              <div className="ffaq">{DICT.fr.faq.filter((_, i) => i !== 3).map(([q, an]) => <details key={q}><summary>{q}</summary><p>{an}</p></details>)}</div>
+
+              {TESTIMONIALS.length > 0 && (
+                <>
+                  <h2 className="fh2">Ce qu’ils en disent</h2>
+                  <div className="ftesti">{TESTIMONIALS.map(t => <div className="fcard" key={t.name}><p>« {t.text} »</p><b>{t.name} <span className="fstarsy">{'★'.repeat(t.stars || 5)}</span></b></div>)}</div>
+                </>
+              )}
+            </section>
+          )}
+
+          {pay && plan && (
+            <div className="fmodal" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) setPay(false); }}>
+              <div className="fmodal-in">
+                <div className="fmodal-h"><b>{plan.name} · {plan.price},00 €</b><button type="button" aria-label="Fermer" onClick={() => setPay(false)}>×</button></div>
+                <div className="fguar"><span className="fshield sm">✓</span><div><b>Satisfait ou remboursé.</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div></div>
+                <div className="fmodal-card">
+                  <p className="fmodal-name">S’abonner à {APP_NAME}</p>
+                  <p className="fmodal-price">{plan.price},00 €</p>
+                  <p className="fmodal-unit">{plan.unit}</p>
+                  <label>E-mail<input value={email} readOnly /></label>
+                  <button type="button" className="fnext full" onClick={startPay} disabled={!plan.link}>Payer {plan.price},00 €</button>
+                  {!plan.link && <p className="ferr">Le paiement n’est pas encore branché sur cette version : ajoute le lien de paiement dans les variables Vercel.</p>}
+                  <p className="fnote">Le paiement se fait sur la page sécurisée de notre prestataire : tes informations bancaires ne passent jamais par ce site. En payant, tu acceptes les <Link href="/mentions-legales">mentions légales</Link>, la <Link href="/confidentialite">confidentialité</Link> et les <Link href="/remboursement">conditions de remboursement</Link>.</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!['likert', 'account', 'promise', 'pricing'].includes(S.t) && (
             <div className="fnav"><span />
               <button type="button" className="fnext" disabled={!canNext} onClick={next}>{S.t === 'info' ? S.btn : S.t === 'plan' ? 'Garder mon plan' : S.t === 'calc' ? 'Voir mon plan' : 'Continuer'} →</button>
             </div>

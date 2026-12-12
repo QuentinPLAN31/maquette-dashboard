@@ -5,6 +5,8 @@ import Sky from '@/components/Sky';
 import { useLang } from '@/components/LangProvider';
 import { RATING } from '@/lib/config';
 import { DICT } from '@/lib/i18n';
+import { LOGOS } from '@/lib/logos';
+import { useEffect, useRef, useState } from 'react';
 
 const SEMOJI = ['💻', '💶', '⚡', '📣', '🎨', '💄', '🏃', '👗', '🏠', '🍎', '🎓'];
 const STEP_ICONS = [
@@ -13,7 +15,26 @@ const STEP_ICONS = [
   <g key="c"><rect x="3" y="6" width="13" height="12" rx="3" /><path d="M16 10.500l5-3v9l-5-3" /></g>,
   <path key="d" d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6" />,
 ];
-const TP_STAR = 'M12 2.200l2.900 6.500 7.100.7-5.300 4.800 1.500 7L12 17.500 5.800 21.200l1.500-7L2 9.400l7.100-.7z';
+const TP_BODY = 'M12 2.100L14.880 8.640 21.990 9.350 16.660 14.100 12 17.500 7.340 14.100 2.010 9.350 9.120 8.640z';
+const TP_ARM = 'M16.660 14.100L18.190 21.100 12 17.500z';
+
+function FitPhone() {
+  const ref = useRef(null);
+  const [sc, setSc] = useState(1);
+  useEffect(() => {
+    const fit = () => {
+      if (!ref.current) return;
+      if (window.innerWidth < 860) { setSc(1); return; }
+      const top = ref.current.getBoundingClientRect().top + window.scrollY;
+      setSc(Math.max(0.46, Math.min(1, (window.innerHeight - top - 8) / 640)));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    const id = setTimeout(fit, 300);
+    return () => { window.removeEventListener('resize', fit); clearTimeout(id); };
+  }, []);
+  return <div ref={ref} className="p3-fit" style={{ height: 640 * sc }}><div style={{ transform: `scale(${sc})`, transformOrigin: 'top center' }}><Phone3D /></div></div>;
+}
 
 export default function Landing() {
   const { t } = useLang();
@@ -22,14 +43,15 @@ export default function Landing() {
       <section className="hero2">
         <Sky />
         <div className="blob b1" /><div className="blob b2" />
-        <div className="hero2-in">
+        <div className="hero2-in hero-split">
+          <div className="hero-text">
           <span className="tagline">{t.tag}</span>
           <h1>{t.h1a} <em>{t.h1b}</em></h1>
           <p className="sub">{t.sub}</p>
           <Link href="/onboarding" className="btn big white">{t.main}</Link>
           {RATING ? (
             <div className="rating">
-              <span className="stars">{[0, 1, 2, 3, 4].map(i => { const f = Math.max(0, Math.min(1, parseFloat(RATING.score) - i)); return <b key={i} style={{ background: `linear-gradient(90deg, #00b67a ${f * 100}%, #dcdce6 ${f * 100}%)` }}><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d={TP_STAR} /></svg></b>; })}</span>
+              <span className="stars">{[0, 1, 2, 3, 4].map(i => { const f = Math.max(0, Math.min(1, parseFloat(RATING.score) - i)); return <b key={i} style={{ background: `linear-gradient(90deg, #00b67a ${f * 100}%, #dcdce6 ${f * 100}%)` }}><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d={TP_BODY} /><path d={TP_ARM} transform="translate(.9 .7)" /></svg></b>; })}</span>
               <span className="score">{RATING.score}/5</span>
               {(RATING.count || RATING.source) && <em className="sep dark" />}
               {(RATING.count || RATING.source) && (
@@ -46,7 +68,19 @@ export default function Landing() {
             ))}
           </div>
           )}
-          <Phone3D />
+          </div>
+          <div className="hero-ph"><Phone3D /></div>
+        </div>
+      </section>
+
+      <section className="refs">
+        <div className="s-in">
+          <h2>{t.refsT || DICT.fr.refsT}</h2>
+          <div className="refs-row">
+            {LOGOS.brands.map(l => <span key={l.title} className="refs-item"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>)}
+          </div>
+          <p className="refs-note">{t.refsNote || DICT.fr.refsNote}</p>
+          <div className="refs-pub"><span>{t.pubT || DICT.fr.pubT}</span>{LOGOS.platforms.map(l => <span key={l.title} className="refs-item sm"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>)}</div>
         </div>
       </section>
 
@@ -54,25 +88,14 @@ export default function Landing() {
         <div className="s-in">
           <h2>{(t.stepsT || DICT.fr.stepsT)}</h2>
           <p className="how-sub">{t.stepsSub || DICT.fr.stepsSub}</p>
-          <div className="how-grid">
+          <ol className="how-line">
             {(t.steps || DICT.fr.steps).map(([h, p], i) => (
-              <div className="how-card" key={h}>
-                <span className="how-n">{i + 1}</span>
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{STEP_ICONS[i]}</svg>
-                <h3>{h}</h3>
-                <p>{p}</p>
-              </div>
+              <li key={h}>
+                <span className="how-dot">{i + 1}</span>
+                <div><h3>{h}</h3><p>{p}</p></div>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="tools">
-        <div className="s-in"><h2>{t.sectorsT || DICT.fr.sectorsT}</h2></div>
-        <div className="marquee">
-          <div className="track">
-            {[...(t.sectors || DICT.fr.sectors), ...(t.sectors || DICT.fr.sectors)].map((c, i) => <span key={i} className="pill">{SEMOJI[i % SEMOJI.length]} {c}</span>)}
-          </div>
+          </ol>
         </div>
       </section>
 

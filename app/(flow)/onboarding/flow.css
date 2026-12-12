@@ -221,3 +221,39 @@
 .ftier.c { text-align: center; margin: 6px 0 0; }
 .fvt.c0, .fvt.c1, .fvt.c2, .fvt.c3 { background: linear-gradient(160deg, #1d3fd6, #4766ee); }
 .fvt.c1 { filter: brightness(1.0); }
+
+/* Promesse, offres, paiement */
+.fshield.big { display: flex; width: 96px; height: 96px; border-radius: 50%; border: 1.5px solid #3a3f4b; align-items: center; justify-content: center; margin-bottom: 30px; background: rgba(74,222,128,.06); }
+.fguar.big { margin-bottom: 34px; }
+.ftag { display: inline-block; margin: 6px 0 4px; padding: 3px 10px; border-radius: 8px; background: rgba(74,222,128,.18); color: #4ade80; font-weight: 700; font-size: 14px; }
+.fplans { display: grid; gap: 14px; margin-top: 22px; }
+.fplan { position: relative; display: flex; align-items: center; gap: 16px; text-align: left; padding: 24px 22px; border-radius: 22px; border: 1px solid #262a33; background: #101217; color: #fff; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.fplan:hover { border-color: #4a5170; }
+.fplan.on { border-color: #6d8bff; background: linear-gradient(180deg, rgba(61,95,255,.18), rgba(29,63,214,.05)); box-shadow: 0 0 40px -10px rgba(61,95,255,.5); }
+.fplan-radio { flex: none; width: 26px; height: 26px; border-radius: 9px; border: 1.5px solid #4a5170; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; }
+.fplan.on .fplan-radio { background: linear-gradient(135deg, #6d8bff, #1d3fd6); border-color: transparent; }
+.fplan-l { flex: 1; } .fplan-l b { display: block; font-size: 22px; letter-spacing: -.02em; } .fplan-l span { color: #aab1c2; font-size: 16px; }
+.fplan-r { text-align: right; } .fplan-r b { display: block; font-size: 24px; letter-spacing: -.02em; } .fplan-r span { color: #8a91a3; font-size: 14px; }
+.fplan-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 4px 16px; border-radius: 999px; background: #dfe6ff; color: #1d3fd6; font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.fperks { list-style: none; margin: 22px 0 24px; padding: 0; display: grid; gap: 8px; color: #c4c9d6; }
+.fperks li { font-size: 16px; }
+.fnext.full { display: block; width: 100%; text-align: center; }
+.fh2 { font-size: 28px; letter-spacing: -.03em; margin: 56px 0 18px; }
+.ffaq details { border: 1px solid #22252d; border-radius: 18px; background: #101217; margin-bottom: 10px; padding: 0 20px; }
+.ffaq summary { cursor: pointer; padding: 18px 0; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.ffaq summary::after { content: '+'; color: #8a91a3; }
+.ffaq details[open] summary::after { content: '–'; }
+.ffaq p { margin: 0 0 18px; color: #aab1c2; line-height: 1.55; }
+.ftesti { display: grid; gap: 12px; } .ftesti .fcard p { margin: 0 0 8px; } .fstarsy { color: #f6c452; margin-left: 6px; }
+.fmodal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+.fmodal-in { width: min(520px, 100%); background: #0f1116; border: 1px solid #262a33; border-radius: 28px; padding: 0 0 22px; }
+.fmodal-h { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px; border-bottom: 1px solid #22252d; font-size: 18px; }
+.fmodal-h button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid #2b303b; background: #16181f; color: #fff; font-size: 22px; cursor: pointer; }
+.fmodal-in .fguar { margin: 20px 22px; }
+.fmodal-card { margin: 0 22px; padding: 22px; border: 1px solid #22252d; border-radius: 22px; background: #12141a; text-align: center; }
+.fmodal-name { color: #c4c9d6; margin: 0 0 8px; }
+.fmodal-price { font-size: 46px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.fmodal-unit { color: #8a91a3; margin: 0 0 20px; }
+.fmodal-card label { display: block; text-align: left; font-size: 14px; color: #aab1c2; margin-bottom: 18px; }
+.fmodal-card input { width: 100%; margin-top: 6px; padding: 14px 16px; border-radius: 14px; border: 1px solid #262a33; background: #0b0c10; color: #fff; font: inherit; }
+.fshield.sm { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; color: #4ade80; font-size: 15px; flex: none; }
