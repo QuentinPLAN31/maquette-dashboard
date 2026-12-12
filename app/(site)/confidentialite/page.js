@@ -10,7 +10,7 @@ export default function Confidentialite() {
       <h2>Qui est responsable de tes données ?</h2>
       <p>{APP_NAME}, <T>[nom de l’éditeur]</T>. Contact : <T>[email]</T>.</p>
       <h2>Quelles données, pourquoi ?</h2>
-      <p>Ton prénom, ton email et tes réponses au questionnaire (niveau, thèmes, temps disponible, objectif, matériel). Elles servent à préparer ton plan et à t’informer de l’ouverture de l’accès anticipé. Base légale : ton consentement.</p>
+      <p>Ton prénom, ton email et tes réponses au questionnaire (niveau, thèmes, temps disponible, objectif, matériel). Elles servent à préparer ton plan et à créer ton compte et t’informer de l’évolution du service. Base légale : ton consentement.</p>
       <h2>Combien de temps ?</h2>
       <p>Jusqu’à ton désabonnement, et au plus <T>[durée, par exemple 24 mois]</T> sans activité.</p>
       <h2>Tes droits</h2>

@@ -6,7 +6,7 @@ export default function SiteFooter() {
     <footer className="s-foot">
       <div className="s-in">
         <span>© {new Date().getFullYear()} {APP_NAME}</span>
-        <span className="s-links"><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/accueil">Voir la démo</Link></span>
+        <span className="s-links"><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/accueil">Mon espace</Link></span>
       </div>
     </footer>
   );

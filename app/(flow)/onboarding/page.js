@@ -24,9 +24,9 @@ const SCREENS = [
     opts: [['jamais', 'Je n’en ai jamais fait', 'Tu démarres au meilleur moment. La plupart des créateurs qui avancent ont commencé exactement comme toi.'],
       ['moins1', 'Depuis moins d’un an', 'Tu as déjà fait le plus dur : te lancer devant la caméra. On s’occupe du reste.'],
       ['1a3', 'Entre 1 et 3 ans', 'Tu connais déjà les codes. Il te reste à les transformer en accords avec des marques.'],
-      ['3plus', 'Plus de 3 ans', 'Tu peux aller vite : ta liste de marques t’attend dès l’ouverture de ton accès.']] },
+      ['3plus', 'Plus de 3 ans', 'Tu peux aller vite : ta liste de marques t’attend dès la création de ton compte.']] },
   { t: 'info', id: 'explain', k: 'En trente secondes', title: 'Une collaboration de marque, c’est quoi ?',
-    body: 'Une marque te paie pour une vidéo où tu parles de son produit. Tu la contactes directement, vous vous mettez d’accord sur un tarif, tu tournes une seule fois et l’outil monte plusieurs variantes (accroche, corps, appel à l’action).',
+    body: 'Un service en ligne (SaaS), c’est un logiciel qu’on utilise par abonnement : Notion, Canva, Shopify… Ces entreprises paient des créateurs pour le montrer en vidéo. Les marques e-commerce (beauté, mode, déco) font pareil avec leurs produits. Tu tournes une fois, l’outil monte plusieurs variantes.',
     point: ['1', 'Le revenu se répète', 'Une marque qui commande 4 vidéos par mois à 30 € rapporte 120 € chaque mois. Avec 5 marques, ça fait 600 € par mois. Exemple chiffré, pas une promesse.'], btn: 'Compris' },
   { t: 'info', id: 'almost', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
   { t: 'single', id: 'block', k: 'Ce qui bloque', q: 'Qu’est-ce qui t’empêche d’atteindre ce rêve ?', custom: true,
@@ -37,7 +37,7 @@ const SCREENS = [
   { t: 'likert', id: 'grit', k: 'Ton tempérament', q: 'Je suis du genre à persévérer même quand c’est dur.' },
   { t: 'single', id: 'hours', k: 'Ton carburant', q: 'Tu peux y consacrer combien d’heures par semaine ?',
     opts: [[3, 'Moins de 5 h', 'Une seule séance de tournage bien préparée suffit pour plusieurs vidéos.'],
-      [10, '5 à 15 h', '15 minutes ou plusieurs heures, ce n’est pas la quantité qui décide, c’est ce que tu fais pendant ce temps. Et c’est exactement là-dessus qu’on va t’aider.'],
+      [10, '5 à 15 h', 'Parfait : tu tournes une fois et l’outil assemble les variantes. C’est largement assez pour travailler avec plusieurs marques.'],
       [20, 'Plus de 15 h', 'Tu peux travailler avec plusieurs marques en parallèle.']] },
   { t: 'themes', id: 'themes', k: 'Ta spécialité', q: 'Quels univers te parlent ?' },
   { t: 'single', id: 'gear', k: 'Ton matériel', q: 'Avec quoi vas-tu filmer ?',
@@ -50,7 +50,7 @@ const SCREENS = [
 ];
 const LIKERT = ['Pas du tout', 'Plutôt non', 'Je ne sais pas', 'Plutôt oui', 'Complètement'];
 const CALC_STEPS = ['Analyse de tes réponses', 'Identification de tes univers', 'Croisement avec les marques qui paient', 'Assemblage de ta projection'];
-const CALC_QS = [['comfort', 'Tu es à l’aise pour te filmer face caméra ?'], ['contact', 'Tu es prêt à contacter une marque cette semaine ?']];
+const CALC_QS = [['comfort', 'Tu es à l’aise pour te filmer face caméra ?'], ['contact', 'Tu es prêt à envoyer ton premier message à une marque cette semaine ?']];
 
 const Check = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
 const Opt = ({ on, onClick, children, small, icon }) => (
@@ -197,7 +197,8 @@ export default function Onboarding() {
                 <div className="fscale"><span>100 €<br /><i>Accessible</i></span><span style={{ textAlign: 'right' }}>10 000 € +<br /><i>Ambitieux</i></span></div>
                 <hr />
                 <p>{levelMsg}</p>
-                <p className="fnote">À {PAY} € par vidéo, ça fait <b>{videosNeeded} vidéos par mois</b>, soit <b>{brandsNeeded} marque{brandsNeeded > 1 ? 's' : ''}</b> à {PER_BRAND} vidéos chacune. Hypothèses de la maquette (fictives) : tes vrais tarifs dépendront de chaque marque.</p>
+                <p className="fnote">À {PAY} € par vidéo, ça fait <b>{videosNeeded} vidéos par mois</b>, soit <b>{brandsNeeded} marque{brandsNeeded > 1 ? 's' : ''}</b> à {PER_BRAND} vidéos chacune. Estimation : tes vrais tarifs dépendront de chaque marque.</p>
+                <p className="fnote">Ça paraît beaucoup ? Tu ne tournes pas chaque vidéo : avec 4 accroches, 3 contenus, 2 offres et 2 conclusions, un seul tournage donne 4 × 3 × 2 × 2 = <b>48 vidéos différentes</b>.</p>
               </div>
             </section>
           )}
@@ -256,15 +257,15 @@ export default function Onboarding() {
           {S.t === 'account' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>Garde ton plan et rejoins l’accès anticipé</h1>
-              <p className="fsub">On te prévient dès que ton accès est ouvert, avec le tarif avant toute demande de paiement. Pas de mot de passe pour l’instant.</p>
+              <h1>Crée ton compte pour garder ton plan</h1>
+              <p className="fsub">Ton plan et tes marques t’attendent dans ton espace. Le tarif t’est indiqué avant tout paiement.</p>
               <div className="fcard fform">
                 <label>Ton prénom<input value={first} onChange={e => setFirst(e.target.value)} autoComplete="given-name" /></label>
                 <label>Ton email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
               </div>
               <div className="fguar">
                 <span className="fshield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
-                <div><b>Remboursable sous 48 h</b><p>Quand les abonnements ouvriront, tu pourras te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div>
+                <div><b>Remboursable sous 48 h</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div>
               </div>
             </section>
           )}
@@ -276,16 +277,16 @@ export default function Onboarding() {
           )}
           {S.t === 'account' && (
             <>
-              <div className="fnav"><span /><button type="button" className="fnext" disabled={!canNext || busy} onClick={finish}>{busy ? 'Envoi…' : 'Rejoindre l’accès anticipé'}</button></div>
+              <div className="fnav"><span /><button type="button" className="fnext" disabled={!canNext || busy} onClick={finish}>{busy ? 'Envoi…' : 'Créer mon compte'}</button></div>
               {err && <p className="ferr">{err}</p>}
-              <p className="fnote">En continuant, tu acceptes que ton email et tes réponses soient utilisés pour t’informer de l’ouverture. <Link href="/confidentialite">Confidentialité</Link></p>
+              <p className="fnote">En continuant, tu acceptes que ton email et tes réponses soient utilisés pour créer ton compte et préparer ton plan. <Link href="/confidentialite">Confidentialité</Link></p>
             </>
           )}
         </main>
       </div>
       <footer className="ffoot">
         <div className="flow-in">
-          <p>{`Remboursable sous 48 h à l’ouverture des abonnements. `}<Link href="/remboursement">Conditions de remboursement</Link></p>
+          <p>{`Remboursable sous 48 h après ton paiement. `}<Link href="/remboursement">Conditions de remboursement</Link></p>
           <p><Link href="/mentions-legales">Mentions légales</Link> · <Link href="/confidentialite">Confidentialité</Link></p>
         </div>
       </footer>

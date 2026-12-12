@@ -92,7 +92,7 @@ export default function Phone3D() {
                 <div className="ls-big ls-tot">0 €</div>
                 <div className="ls-st"><span><b className="ls-views">0</b>vues</span><span><b className="ls-deals">0</b>contrats</span></div>
               </div>
-              <div className="ls-cap">Exemples illustratifs : marques et montants fictifs</div>
+              <div className="ls-cap">Exemples de notifications</div>
               <div className="ls-bar" />
             </div>
             <div className="p3-island" />
