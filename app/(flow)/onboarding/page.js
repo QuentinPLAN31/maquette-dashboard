@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useBrands } from '@/lib/useBrands';
@@ -19,7 +19,7 @@ const SCREENS = [
   { t: 'single', id: 'dream', k: 'Ce qui te fait avancer', q: 'Quel est ton rêve ultime ?', custom: true,
     opts: [['1000', 'Faire mes premiers 1 000 €'], ['libre', 'Être libre financièrement'], ['parents', 'Mettre mes parents à la retraite'], ['travail', 'Quitter mon travail'], ['etudes', 'Arrêter les études']] },
   { t: 'info', id: 'proof', k: 'Tu n’es pas le premier', title: 'Tu n’es pas le premier à te lancer.',
-    body: 'Beaucoup de créateurs démarrent exactement là où tu en es : sans audience, avec un simple téléphone. Ce qui change tout, c’est de savoir à qui écrire et de ne tourner qu’une fois.', btn: 'Continuer' },
+    body: 'Beaucoup de créateurs démarrent là où tu en es : sans audience, avec un simple téléphone. Ce qui change tout : savoir à qui écrire, et ne tourner qu’une fois.', btn: 'Continuer' },
   { t: 'single', id: 'exp', k: 'Ton parcours', q: 'Depuis combien de temps tu crées du contenu ?',
     opts: [['jamais', 'Je n’en ai jamais fait', 'Tu démarres au meilleur moment. La plupart des créateurs qui avancent ont commencé exactement comme toi.'],
       ['moins1', 'Depuis moins d’un an', 'Tu as déjà fait le plus dur : te lancer devant la caméra. On s’occupe du reste.'],
@@ -49,6 +49,7 @@ const SCREENS = [
     opts: [['telephone', 'Mon téléphone seulement', 'Un téléphone suffit : tu peux filmer directement depuis le Studio, avec le prompteur.'],
       ['materiel', 'Un téléphone, un micro et un éclairage', 'Tu auras une image plus propre, mais ça ne change pas ton plan de départ.']] },
   { t: 'goal', id: 'goal', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois dans 3 mois ?' },
+  { t: 'variants', id: 'variants', k: 'Un seul tournage', title: 'Ça paraît beaucoup ? Pas tant que ça.' },
   { t: 'calc', id: 'calc', k: 'Calcul en cours' },
   { t: 'plan', id: 'plan', k: 'Ton plan' },
   { t: 'account', id: 'account', k: 'Dernière étape' },
@@ -159,12 +160,51 @@ export default function Onboarding() {
             </section>
           )}
 
-          {S.t === 'info' && (
+          {S.t === 'info' && S.id === 'explain' && (
+            <section>
+              <p className="fk">{S.k}</p>
+              <h1>{S.title}</h1>
+              <div className="fduo">
+                <div className="fkind saas"><span className="fkico">💻</span><b>Les services en ligne (SaaS)</b><p>Des logiciels qu’on utilise par abonnement : Notion, Canva, Shopify… Ces entreprises paient des créateurs pour les montrer en vidéo.</p></div>
+                <div className="fkind shop"><span className="fkico">🛍️</span><b>Les marques e-commerce</b><p>Beauté, mode, déco… Elles font pareil avec leurs produits.</p></div>
+              </div>
+              <div className="frev">
+                <p className="frev-k">Le revenu se répète</p>
+                <div className="frev-row"><span>1 marque · 4 vidéos × 30 €</span><i>→</i><b>120 € / mois</b></div>
+                <div className="frev-row"><span>5 marques</span><i>→</i><b>600 € / mois</b></div>
+              </div>
+            </section>
+          )}
+
+          {S.t === 'info' && S.id !== 'explain' && (
             <section>
               <p className="fk">{S.k}</p>
               <h1>{S.title}</h1>
               {S.body && <p className="fsub big">{S.body}</p>}
+              {S.id === 'proof' && (
+                <div className="fpath">
+                  {[['📱', 'Ton téléphone'], ['🎬', 'Un tournage'], ['🧩', 'Des variantes'], ['🤝', 'Des marques']].map(([e, l], i) => (
+                    <div key={l} className={'fnode n' + i}><span>{e}</span><b>{l}</b></div>
+                  ))}
+                </div>
+              )}
               {S.point && <div className="fpoint"><span className="fnum">{S.point[0]}</span><div><b>{S.point[1]}</b><p>{S.point[2]}</p></div></div>}
+            </section>
+          )}
+
+          {S.t === 'variants' && (
+            <section>
+              <p className="fk">{S.k}</p>
+              <h1>{S.title}</h1>
+              <p className="fsub big">Tu ne tournes pas chaque vidéo : tu filmes des morceaux, et l’outil les assemble tout seul.</p>
+              <div className="fvar">
+                {[['4', 'accroches'], ['3', 'contenus'], ['2', 'offres'], ['2', 'conclusions']].map(([n, l], i) => (
+                  <Fragment key={l}><div className={'fvt c' + i}><b>{n}</b><span>{l}</span></div>{i < 3 && <i className="fx">×</i>}</Fragment>
+                ))}
+                <i className="fx eq">=</i>
+                <div className="fvres"><b>48</b><span>vidéos différentes</span></div>
+              </div>
+              <p className="fsub" style={{ marginTop: 26 }}>Un seul tournage suffit pour tester plusieurs combinaisons et voir celle qui plaît le plus aux marques.</p>
             </section>
           )}
 
@@ -196,14 +236,16 @@ export default function Onboarding() {
               <div className="fcard fgoal">
                 <div className="fgoal-top">
                   <div className="fmoney">{goalLabel}</div>
-                  <span className="fbadge" style={{ color: LV[1], borderColor: LV[1] + '66', background: LV[1] + '18' }}>{LV[0]}</span>
+                  <span className="fper">par mois</span>
                 </div>
                 <input type="range" min="100" max="10000" step="100" value={goal} onChange={e => set('goal', +e.target.value)} style={{ '--p': ((goal - 100) / 9900) * 100 + '%' }} aria-label="Objectif mensuel" />
-                <div className="fscale"><span>100 €<br /><i>Accessible</i></span><span style={{ textAlign: 'right' }}>10 000 € +<br /><i>Ambitieux</i></span></div>
-                <hr />
-                <p>{levelMsg}</p>
-                <p className="fnote">À {PAY} € par vidéo, ça fait <b>{videosNeeded} vidéos par mois</b>, soit <b>{brandsNeeded} marque{brandsNeeded > 1 ? 's' : ''}</b> à {PER_BRAND} vidéos chacune. Estimation : tes vrais tarifs dépendront de chaque marque.</p>
-                <p className="fnote">Ça paraît beaucoup ? Tu ne tournes pas chaque vidéo : avec 4 accroches, 3 contenus, 2 offres et 2 conclusions, un seul tournage donne 4 × 3 × 2 × 2 = <b>48 vidéos différentes</b>.</p>
+                <div className="fscale"><span>100 €</span><span>10 000 € +</span></div>
+                <div className="fstat2">
+                  <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
+                  <div><b>{brandsNeeded}</b><span>marque{brandsNeeded > 1 ? 's' : ''} à {PER_BRAND} vidéos</span></div>
+                </div>
+                <p className="flevel">{levelMsg}</p>
+                <p className="fnote">Estimation sur la base de {PAY} € par vidéo. Tes tarifs réels dépendront de chaque marque.</p>
               </div>
             </section>
           )}
