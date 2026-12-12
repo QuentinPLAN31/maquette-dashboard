@@ -46,12 +46,12 @@ export default function Landing() {
         <div className="hero2-in hero-split">
           <div className="hero-text">
           <span className="tagline">{t.tag}</span>
-          <h1>{t.h1a} <em>{t.h1b}</em></h1>
+          <h1>{t.h1a}<br /><em>{t.h1b}</em></h1>
           <p className="sub">{t.sub}</p>
           <Link href="/onboarding" className="btn big white">{t.main}</Link>
           {RATING ? (
             <div className="rating">
-              <span className="stars">{[0, 1, 2, 3, 4].map(i => { const f = Math.max(0, Math.min(1, parseFloat(RATING.score) - i)); return <b key={i} style={{ background: `linear-gradient(90deg, #00b67a ${f * 100}%, #dcdce6 ${f * 100}%)` }}><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d={TP_BODY} /><path d={TP_ARM} transform="translate(.9 .7)" /></svg></b>; })}</span>
+              <span className="tpimg"><img src="/trustpilot-stars.png" alt="" className="tpgrey" /><img src="/trustpilot-stars.png" alt="" className="tpfull" style={{ clipPath: `inset(0 ${Math.max(0, 100 - (parseFloat(RATING.score) / 5) * 100)}% 0 0)` }} /></span>
               <span className="score">{RATING.score}/5</span>
               {(RATING.count || RATING.source) && <em className="sep dark" />}
               {(RATING.count || RATING.source) && (
@@ -76,15 +76,13 @@ export default function Landing() {
       <section className="refs">
         <div className="s-in">
           <h2>{t.refsT || DICT.fr.refsT}</h2>
-          <div className="refs-row">
-            {LOGOS.brands.map(l => <span key={l.title} className="refs-item"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>)}
-          </div>
+          <div className="marquee"><div className="marquee-track">{[0, 1, 2, 3].map(k => LOGOS.brands.map(l => <span key={k + l.title} className="refs-item" aria-hidden={k > 0}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>))}</div></div>
           <p className="refs-note">{t.refsNote || DICT.fr.refsNote}</p>
           <div className="refs-pub"><span>{t.pubT || DICT.fr.pubT}</span>{LOGOS.platforms.map(l => <span key={l.title} className="refs-item sm"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>)}</div>
         </div>
       </section>
 
-      <section className="how">
+      <section className="how sec-sep">
         <div className="s-in">
           <h2>{(t.stepsT || DICT.fr.stepsT)}</h2>
           <p className="how-sub">{t.stepsSub || DICT.fr.stepsSub}</p>

@@ -257,3 +257,9 @@
 .fmodal-card label { display: block; text-align: left; font-size: 14px; color: #aab1c2; margin-bottom: 18px; }
 .fmodal-card input { width: 100%; margin-top: 6px; padding: 14px 16px; border-radius: 14px; border: 1px solid #262a33; background: #0b0c10; color: #fff; font: inherit; }
 .fshield.sm { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; color: #4ade80; font-size: 15px; flex: none; }
+.fmodal, .fmodal b, .fmodal-price, .fmodal-h { color: #fff; }
+.fmodal .fnext { display: block; padding: 16px 20px; border-radius: 999px; background: #fff; color: #0b0c10; font-weight: 700; text-decoration: none; border: 0; }
+
+/* Questionnaire un peu plus petit */
+.flow-page { zoom: .88; }
+@media (max-width: 700px) { .flow-page { zoom: .94; } }
