@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useBrands } from '@/lib/useBrands';
@@ -8,26 +8,56 @@ import { useStore } from '@/lib/useStore';
 import { Logo } from '@/components/SiteHeader';
 import './flow.css';
 
-const EXPERIENCE = [
-  ['jamais', 'Jamais, je débute', 'Parfait : l’outil est fait pour que tu tournes une fois et obtiennes plusieurs vidéos. Pas besoin d’avoir déjà de l’expérience.'],
-  ['un peu', 'Un peu, pour moi ou mes amis', 'Tu as déjà fait le plus dur : te lancer devant la caméra. On s’occupe du reste.'],
-  ['regulier', 'Régulièrement, j’ai déjà une audience', 'Tu peux aller vite : ta liste de marques et tes variantes sont prêtes dès ce soir.'],
-];
-const TIME = [
-  [1, 'Moins de 2 h', 'Une seule séance de tournage bien préparée suffit pour plusieurs vidéos.'],
-  [4, 'De 2 à 5 h', 'Un bon rythme pour démarrer : une séance par semaine suffit.'],
-  [8, 'Plus de 5 h', 'Tu peux travailler avec plusieurs marques en parallèle.'],
-];
-const GEAR = [
-  ['telephone', 'Mon téléphone seulement', 'Un téléphone suffit : tu peux filmer directement depuis le Studio, avec le prompteur.'],
-  ['materiel', 'Un téléphone, un micro et un éclairage', 'Tu auras une image plus propre, mais ça ne change pas ton plan de départ.'],
-];
-const STEPS = ['Profil', 'Spécialité', 'Temps', 'Objectif', 'Matériel', 'Ton plan', 'Compte'];
-// Hypothèses fictives de la maquette, annoncées comme telles dans l’écran.
+const EMOJI = { Finance: '💶', Productivité: '⚡', Marketing: '📣', Création: '🎨', Beauté: '💄', 'Sport & bien-être': '🏃', Mode: '👗', 'Maison & déco': '🏠', Alimentation: '🍎', Éducation: '🎓' };
+// Hypothèses fictives de la maquette, annoncées comme telles à l’écran.
 const PAY = 30;
 const PER_BRAND = 4;
-
+const HOURS_PER_VIDEO = 1.5;
 const fmt = n => n.toLocaleString('fr-FR');
+
+const SCREENS = [
+  { t: 'single', id: 'dream', k: 'Ce qui te fait avancer', q: 'Quel est ton rêve ultime ?', custom: true,
+    opts: [['1000', 'Faire mes premiers 1 000 €'], ['libre', 'Être libre financièrement'], ['parents', 'Mettre mes parents à la retraite'], ['travail', 'Quitter mon travail'], ['etudes', 'Arrêter les études']] },
+  { t: 'info', id: 'proof', k: 'Tu n’es pas le premier', title: 'Tu n’es pas le premier à te lancer.',
+    body: 'Beaucoup de créateurs démarrent exactement là où tu en es : sans audience, avec un simple téléphone. Ce qui change tout, c’est de savoir à qui écrire et de ne tourner qu’une fois.', btn: 'Continuer' },
+  { t: 'single', id: 'exp', k: 'Ton parcours', q: 'Depuis combien de temps tu crées du contenu ?',
+    opts: [['jamais', 'Je n’en ai jamais fait', 'Tu démarres au meilleur moment. La plupart des créateurs qui avancent ont commencé exactement comme toi.'],
+      ['moins1', 'Depuis moins d’un an', 'Tu as déjà fait le plus dur : te lancer devant la caméra. On s’occupe du reste.'],
+      ['1a3', 'Entre 1 et 3 ans', 'Tu connais déjà les codes. Il te reste à les transformer en accords avec des marques.'],
+      ['3plus', 'Plus de 3 ans', 'Tu peux aller vite : ta liste de marques t’attend dès l’ouverture de ton accès.']] },
+  { t: 'info', id: 'explain', k: 'En trente secondes', title: 'Une collaboration de marque, c’est quoi ?',
+    body: 'Une marque te paie pour une vidéo où tu parles de son produit. Tu la contactes directement, vous vous mettez d’accord sur un tarif, tu tournes une seule fois et l’outil monte plusieurs variantes (accroche, corps, appel à l’action).',
+    point: ['1', 'Le revenu se répète', 'Une marque qui commande 4 vidéos par mois à 30 € rapporte 120 € chaque mois. Avec 5 marques, ça fait 600 € par mois. Exemple chiffré, pas une promesse.'], btn: 'Compris' },
+  { t: 'info', id: 'almost', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
+  { t: 'single', id: 'block', k: 'Ce qui bloque', q: 'Qu’est-ce qui t’empêche d’atteindre ce rêve ?', custom: true,
+    opts: [['methode', 'Le manque de méthode', 'C’est précisément ce qu’on est là pour te donner. Une méthode s’apprend en quelques jours, la motivation, elle, ne s’achète pas.'],
+      ['concentration', 'J’ai du mal à me concentrer', 'Un tournage court et préparé, avec un prompteur, demande bien moins de concentration qu’un long montage.'],
+      ['essaie', 'J’essaie, mais je n’y arrive pas', 'Souvent, ce n’est pas un problème de motivation mais de cible : on te montre à qui écrire en premier.'],
+      ['debut', 'Je commence tout juste', 'Parfait : on part de zéro avec toi, étape par étape.']] },
+  { t: 'likert', id: 'grit', k: 'Ton tempérament', q: 'Je suis du genre à persévérer même quand c’est dur.' },
+  { t: 'single', id: 'hours', k: 'Ton carburant', q: 'Tu peux y consacrer combien d’heures par semaine ?',
+    opts: [[3, 'Moins de 5 h', 'Une seule séance de tournage bien préparée suffit pour plusieurs vidéos.'],
+      [10, '5 à 15 h', '15 minutes ou plusieurs heures, ce n’est pas la quantité qui décide, c’est ce que tu fais pendant ce temps. Et c’est exactement là-dessus qu’on va t’aider.'],
+      [20, 'Plus de 15 h', 'Tu peux travailler avec plusieurs marques en parallèle.']] },
+  { t: 'themes', id: 'themes', k: 'Ta spécialité', q: 'Quels univers te parlent ?' },
+  { t: 'single', id: 'gear', k: 'Ton matériel', q: 'Avec quoi vas-tu filmer ?',
+    opts: [['telephone', 'Mon téléphone seulement', 'Un téléphone suffit : tu peux filmer directement depuis le Studio, avec le prompteur.'],
+      ['materiel', 'Un téléphone, un micro et un éclairage', 'Tu auras une image plus propre, mais ça ne change pas ton plan de départ.']] },
+  { t: 'goal', id: 'goal', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois dans 3 mois ?' },
+  { t: 'calc', id: 'calc', k: 'Calcul en cours' },
+  { t: 'plan', id: 'plan', k: 'Ton plan' },
+  { t: 'account', id: 'account', k: 'Dernière étape' },
+];
+const LIKERT = ['Pas du tout', 'Plutôt non', 'Je ne sais pas', 'Plutôt oui', 'Complètement'];
+const CALC_STEPS = ['Analyse de tes réponses', 'Identification de tes univers', 'Croisement avec les marques qui paient', 'Assemblage de ta projection'];
+const CALC_QS = [['comfort', 'Tu es à l’aise pour te filmer face caméra ?'], ['contact', 'Tu es prêt à contacter une marque cette semaine ?']];
+
+const Check = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
+const Opt = ({ on, onClick, children, small, icon }) => (
+  <button type="button" className={'fopt' + (on ? ' on' : '') + (small ? ' sm' : '')} onClick={onClick} aria-pressed={on}>
+    <span className="fbox">{on ? <Check /> : icon ? <span className="fico">{icon}</span> : null}</span><span className="flab">{children}</span>
+  </button>
+);
 
 export default function Onboarding() {
   const router = useRouter();
@@ -36,55 +66,63 @@ export default function Onboarding() {
   const [, setProfile] = useStore('profile', null);
   const [, setDone] = useStore('onboarded', false);
   const [step, setStep] = useState(0);
-  const [exp, setExp] = useState(null);
-  const [themes, setThemes] = useState([]);
+  const [a, setA] = useState({ themes: [], goal: 1500 });
+  const [custom, setCustom] = useState({ dream: '', block: '' });
   const [none, setNone] = useState(false);
-  const [hours, setHours] = useState(null);
-  const [goal, setGoal] = useState(500);
-  const [gear, setGear] = useState(null);
   const [email, setEmail] = useState('');
+  const [first, setFirst] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [first, setFirst] = useState('');
+  const [pct, setPct] = useState(0);
 
-  const count = t => all.filter(b => b.theme === t).length;
-  const toggle = t => { setNone(false); setThemes(p => (p.includes(t) ? p.filter(x => x !== t) : [...p, t])); };
-  const noneOn = () => { setNone(true); setThemes([]); };
+  const S = SCREENS[step];
+  const set = (k, v) => setA(p => ({ ...p, [k]: v }));
+  const next = () => setStep(s => Math.min(s + 1, SCREENS.length - 1));
+  const back = () => setStep(s => Math.max(s - 1, 0));
 
+  const hours = a.hours || 10;
+  const goal = a.goal;
   const videosNeeded = Math.ceil(goal / PAY);
   const brandsNeeded = Math.ceil(videosNeeded / PER_BRAND);
-  const capacity = hours ? Math.round(hours * 2 * 4.3) : 0;
-  const ratio = capacity ? videosNeeded / capacity : 1;
-  const level = ratio <= 0.6 ? ['Accessible', 'var(--ok)'] : ratio <= 1 ? ['Réaliste', 'var(--accent)'] : ['Ambitieux', 'var(--accent2)'];
+  const capacity = Math.max(1, Math.round((hours * 4.3) / HOURS_PER_VIDEO));
+  const ratio = videosNeeded / capacity;
+  const level = ratio <= 0.6 ? 0 : ratio <= 1 ? 1 : 2;
+  const LV = [['Accessible', '#4ade80'], ['Réaliste', '#7b97ff'], ['Ambitieux', '#ff8a6a']][level];
+  const focus = a.themes.length ? a.themes : GENERAL;
+  const suggested = useMemo(() => all.filter(b => focus.includes(b.theme)).sort((x, y) => y.score - x.score).slice(0, 6), [all, a.themes]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const focus = themes.length ? themes : GENERAL;
-  const suggested = useMemo(() => all.filter(b => focus.includes(b.theme)).sort((a, b) => b.score - a.score).slice(0, 5), [all, themes]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Écran de calcul : compteur + deux questions Oui / Non.
+  useEffect(() => {
+    if (S.t !== 'calc') return;
+    setPct(0);
+    const id = setInterval(() => setPct(p => (p >= 100 ? 100 : p + 1)), 85);
+    return () => clearInterval(id);
+  }, [S.t]);
 
-  const cur = step === 0 ? EXPERIENCE.find(x => x[0] === exp) : step === 2 ? TIME.find(x => x[0] === hours) : step === 4 ? GEAR.find(x => x[0] === gear) : null;
-  const canNext = [exp, themes.length || none, hours, true, gear, true, /^\S+@\S+\.\S+$/.test(email) && first.trim()][step];
-  const msg = step === 1
-    ? (themes.length ? 'Ça devrait bien marcher avec des marques de ton domaine. Les autres thèmes restent possibles, mais ce sera plus compliqué.'
-      : none ? `Tu peux tout tenter, mais les thèmes plus généralistes (${GENERAL.join(', ')}) devraient mieux marcher pour toi au début.` : '')
-    : cur ? cur[2] : '';
-
+  const toggleTheme = t => { setNone(false); set('themes', a.themes.includes(t) ? a.themes.filter(x => x !== t) : [...a.themes, t]); };
   const finish = async () => {
     setBusy(true); setErr('');
-    const profile = { first: first.trim(), email: email.trim(), exp, themes, none, hours, goal, gear };
+    const profile = { first: first.trim(), email: email.trim(), ...a, dreamCustom: custom.dream, blockCustom: custom.block, none };
     try {
       const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
       if (!r.ok) throw new Error('Erreur ' + r.status);
     } catch (e) { setBusy(false); setErr('L’inscription n’a pas fonctionné. Réessaie dans un instant.'); return; }
-    setMine(themes); setProfile(profile); setDone(true);
+    setMine(a.themes); setProfile(profile); setDone(true);
     router.push('/merci');
   };
 
-  const Check = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
-  const Opt = ({ on, onClick, children, small }) => (
-    <button type="button" className={'fopt' + (on ? ' on' : '') + (small ? ' sm' : '')} onClick={onClick} aria-pressed={on}>
-      <span className="fbox">{on && <Check />}</span><span className="flab">{children}</span>
-    </button>
-  );
-  const pct = Math.round(((step + 1) / STEPS.length) * 100);
+  const curOpt = S.opts && S.opts.find(o => o[0] === a[S.id]);
+  const isCustom = a[S.id] === '__custom';
+  const canNext = (() => {
+    if (S.t === 'single') return a[S.id] !== undefined && (!isCustom || custom[S.id].trim());
+    if (S.t === 'themes') return a.themes.length || none;
+    if (S.t === 'calc') return pct >= 100 && a.comfort && a.contact;
+    if (S.t === 'account') return /^\S+@\S+\.\S+$/.test(email) && first.trim();
+    return true;
+  })();
+  const barPct = Math.round(((step + 1) / SCREENS.length) * 100);
+  const goalLabel = goal >= 10000 ? '10 000 € +' : fmt(goal) + ' €';
+  const levelMsg = ['Atteignable avec le temps que tu indiques, à condition de contacter régulièrement des marques.', 'Réaliste, mais il faudra tenir un bon rythme de contact et de tournage.', 'Ambitieux : commence par un palier plus bas, tu pourras monter ensuite.'][level];
 
   return (
     <div className="flow-page">
@@ -95,102 +133,162 @@ export default function Onboarding() {
         </div>
       </header>
       <div className="flow-in">
-        <div className="fbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Étape ${step + 1} sur ${STEPS.length}`}><i style={{ width: pct + '%' }} /></div>
+        <div className="fbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={barPct} aria-label={`Étape ${step + 1} sur ${SCREENS.length}`}><i style={{ width: barPct + '%' }} /></div>
+        {step > 0 && S.t !== 'calc' && <button type="button" className="fback" onClick={back}>← Question précédente</button>}
 
         <main className="fmain" key={step}>
-          {step === 0 && (
+          {S.t === 'single' && (
             <section>
-              <p className="fk">Ton profil</p>
-              <h1>Tu as déjà créé du contenu ?</h1>
-              <div className="fopts">{EXPERIENCE.map(([k, l]) => <Opt key={k} on={exp === k} onClick={() => setExp(k)}>{l}</Opt>)}</div>
+              <p className="fk">{S.k}</p>
+              <h1>{S.q}</h1>
+              <div className="fopts">
+                {S.opts.map(([v, l]) => <Opt key={v} on={a[S.id] === v} onClick={() => set(S.id, v)}>{l}</Opt>)}
+                {S.custom && (
+                  <button type="button" className={'fopt dashed' + (isCustom ? ' on' : '')} onClick={() => set(S.id, '__custom')} aria-pressed={isCustom}>
+                    <span className="fbox">{isCustom && <Check />}</span><span className="flab">Ma réponse n’est pas dans la liste <em>Écris-la toi-même</em></span>
+                  </button>
+                )}
+              </div>
+              {isCustom && <input className="fcustom" autoFocus placeholder="Écris ta réponse" value={custom[S.id]} onChange={e => setCustom(p => ({ ...p, [S.id]: e.target.value }))} />}
+              {curOpt && curOpt[2] && <div className="fmsg"><span className="fmi">i</span><p>{curOpt[2]}</p></div>}
             </section>
           )}
 
-          {step === 1 && (
+          {S.t === 'info' && (
             <section>
-              <p className="fk">Ta spécialité</p>
-              <h1>Quels univers te parlent ?</h1>
+              <p className="fk">{S.k}</p>
+              <h1>{S.title}</h1>
+              {S.body && <p className="fsub big">{S.body}</p>}
+              {S.point && <div className="fpoint"><span className="fnum">{S.point[0]}</span><div><b>{S.point[1]}</b><p>{S.point[2]}</p></div></div>}
+            </section>
+          )}
+
+          {S.t === 'likert' && (
+            <section>
+              <p className="fk">{S.k}</p>
+              <h1>{S.q}</h1>
+              <div className="fopts">{LIKERT.map((l, i) => <Opt key={l} on={a[S.id] === i} onClick={() => { set(S.id, i); setTimeout(next, 220); }}>{l}</Opt>)}</div>
+            </section>
+          )}
+
+          {S.t === 'themes' && (
+            <section>
+              <p className="fk">{S.k}</p>
+              <h1>{S.q}</h1>
               <p className="fsub">Choisis-en un ou plusieurs : on te montre d’abord les marques correspondantes. Tu pourras changer plus tard.</p>
               <div className="fopts two">
-                {THEMES.map(t => <Opt small key={t} on={themes.includes(t)} onClick={() => toggle(t)}>{t} <em>{count(t)}</em></Opt>)}
-                <Opt small on={none} onClick={noneOn}>Aucune en particulier</Opt>
+                {THEMES.map(t => <Opt small key={t} icon={EMOJI[t] || '✨'} on={a.themes.includes(t)} onClick={() => toggleTheme(t)}>{t}</Opt>)}
+                <Opt small icon="🎲" on={none} onClick={() => { setNone(true); set('themes', []); }}>Aucune en particulier</Opt>
+              </div>
+              {none && <div className="fmsg"><span className="fmi">i</span><p>Tu peux tout tenter, mais les thèmes plus généralistes ({GENERAL.join(', ')}) devraient mieux marcher pour toi au début.</p></div>}
+            </section>
+          )}
+
+          {S.t === 'goal' && (
+            <section>
+              <p className="fk">{S.k}</p>
+              <h1>{S.q}</h1>
+              <div className="fcard fgoal">
+                <div className="fgoal-top">
+                  <div className="fmoney">{goalLabel}</div>
+                  <span className="fbadge" style={{ color: LV[1], borderColor: LV[1] + '66', background: LV[1] + '18' }}>{LV[0]}</span>
+                </div>
+                <input type="range" min="100" max="10000" step="100" value={goal} onChange={e => set('goal', +e.target.value)} style={{ '--p': ((goal - 100) / 9900) * 100 + '%' }} aria-label="Objectif mensuel" />
+                <div className="fscale"><span>100 €<br /><i>Accessible</i></span><span style={{ textAlign: 'right' }}>10 000 € +<br /><i>Ambitieux</i></span></div>
+                <hr />
+                <p>{levelMsg}</p>
+                <p className="fnote">À {PAY} € par vidéo, ça fait <b>{videosNeeded} vidéos par mois</b>, soit <b>{brandsNeeded} marque{brandsNeeded > 1 ? 's' : ''}</b> à {PER_BRAND} vidéos chacune. Hypothèses de la maquette (fictives) : tes vrais tarifs dépendront de chaque marque.</p>
               </div>
             </section>
           )}
 
-          {step === 2 && (
+          {S.t === 'calc' && (
             <section>
-              <p className="fk">Ton temps</p>
-              <h1>Combien de temps par semaine ?</h1>
-              <p className="fsub">Pour tourner, répondre aux marques et publier. Compte large.</p>
-              <div className="fopts">{TIME.map(([k, l]) => <Opt key={k} on={hours === k} onClick={() => setHours(k)}>{l}</Opt>)}</div>
-            </section>
-          )}
-
-          {step === 3 && (
-            <section>
-              <p className="fk">Ton objectif</p>
-              <h1>Combien veux-tu gagner par mois ?</h1>
-              <div className="fcard">
-                <div className="fbig">{fmt(goal)} €</div>
-                <input type="range" min="100" max="3000" step="50" value={goal} onChange={e => setGoal(+e.target.value)} style={{ '--p': ((goal - 100) / 2900) * 100 + '%' }} />
-                <div className="fscale"><span>100 €</span><span>3 000 €</span></div>
-                <p>Il te faudrait environ <b>{videosNeeded} vidéos par mois</b>, soit <b>{brandsNeeded} marque{brandsNeeded > 1 ? 's' : ''}</b>.</p>
-                <p className="fnote">Hypothèses de la maquette (fictives) : {PAY} € par vidéo, {PER_BRAND} vidéos par marque et par mois. Tes vrais tarifs dépendront de chaque marque.</p>
+              <p className="fk">{S.k}</p>
+              <h1>On assemble ta projection.</h1>
+              <p className="fsub">Encore deux questions pendant que ça tourne.</p>
+              <div className="fcard fcalc">
+                <div className="fpct">{pct}<span>%</span></div>
+                <ul className="fsteps">
+                  {CALC_STEPS.map((l, i) => { const done = pct >= (i + 1) * 25; const act = !done && pct >= i * 25; return <li key={l} className={done ? 'done' : act ? 'act' : ''}><span className="fdot">{done ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg> : null}</span>{l}</li>; })}
+                </ul>
               </div>
+              {CALC_QS.map(([id, q]) => (
+                <div className="fcard fyn" key={id}>
+                  <p>{q}</p>
+                  <div className="fyn-b">
+                    {['Non', 'Oui'].map(l => <button type="button" key={l} className={'fyn-o' + (a[id] === l ? ' on' : '')} onClick={() => set(id, l)}>{l}</button>)}
+                  </div>
+                </div>
+              ))}
             </section>
           )}
 
-          {step === 4 && (
+          {S.t === 'plan' && (
             <section>
-              <p className="fk">Ton matériel</p>
-              <h1>Avec quoi vas-tu filmer ?</h1>
-              <div className="fopts">{GEAR.map(([k, l]) => <Opt key={k} on={gear === k} onClick={() => setGear(k)}>{l}</Opt>)}</div>
-            </section>
-          )}
-
-          {step === 5 && (
-            <section>
-              <p className="fk">Ton plan</p>
-              <h1>Voilà ton point de départ</h1>
+              <p className="fk">{S.k}</p>
+              <h1>Ton plan est prêt.</h1>
+              <div className="fcard fhero">
+                <span className="fbadge" style={{ color: LV[1], borderColor: LV[1] + '66', background: LV[1] + '18' }}>{LV[0]}</span>
+                <div className="fmoney big">{goalLabel}</div>
+                <p className="fhero-sub">par mois, dans 3 mois</p>
+                <div className="fstats">
+                  <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
+                  <div><b>{brandsNeeded}</b><span>marque{brandsNeeded > 1 ? 's' : ''} à contacter</span></div>
+                  <div><b>1</b><span>seul tournage, plusieurs variantes</span></div>
+                </div>
+              </div>
               <div className="fcard">
-                <div className="flvl" style={{ color: level[1] === 'var(--ok)' ? '#4ade80' : level[1] === 'var(--accent)' ? '#7b97ff' : '#ff8a6a' }}>{level[0]}</div>
-                <p>Pour <b>{fmt(goal)} € par mois</b>, avec ton temps, vise <b>{videosNeeded} vidéos par mois</b> auprès de <b>{brandsNeeded} marque{brandsNeeded > 1 ? 's' : ''}</b>. Tes variantes sont montées automatiquement à partir d’un seul tournage.</p>
-                {ratio > 1 && <p className="fnote">Ça fait beaucoup pour le temps que tu as indiqué : commence plus bas, tu pourras monter ensuite.</p>}
-                <p className="fnote">Scénario, pas une promesse : ce qui compte, ce sont les accords que tu conclus avec les marques.</p>
+                <h2>Tes 3 premiers pas</h2>
+                {[['Contacte 3 marques de ta liste', 'Message prêt à copier, un clic pour ouvrir la conversation.'], ['Tourne ton premier clip', 'Dans le Studio, avec le prompteur : un tournage, plusieurs vidéos.'], ['Publie et relance', 'Suis les réponses et les accords dans ton tableau de bord.']].map(([h, p], i) => (
+                  <div className="fstep" key={h}><span className="fnum">{i + 1}</span><div><b>{h}</b><p>{p}</p></div></div>
+                ))}
               </div>
               <div className="fcard">
                 <h2>Marques pour commencer</h2>
-                <p className="fnote" style={{ marginTop: 0 }}>{themes.length ? `Dans tes univers (${themes.join(', ')}).` : 'Thèmes généralistes, plus simples pour débuter.'}</p>
-                {suggested.map(b => <div className="frow" key={b.id}><b>{b.name}</b><span className="ftag">{b.theme}</span><span className="fnote">besoin {b.score}</span></div>)}
-                <p className="fnote" style={{ marginBottom: 0 }}>Premier pas : contacte 3 de ces marques, puis tourne ton premier clip dans le Studio.</p>
+                <p className="fnote" style={{ marginTop: 0 }}>{a.themes.length ? `Dans tes univers : ${a.themes.join(', ')}.` : 'Thèmes généralistes, plus simples pour débuter.'}</p>
+                <div className="fchips">{suggested.map(b => <span className="fchip" key={b.id}>{b.name}</span>)}</div>
               </div>
+              <p className="fnote">Scénario, pas une promesse : ce qui compte, ce sont les accords que tu conclus avec les marques.</p>
             </section>
           )}
 
-          {step === 6 && (
+          {S.t === 'account' && (
             <section>
-              <p className="fk">Dernière étape</p>
+              <p className="fk">{S.k}</p>
               <h1>Garde ton plan et rejoins l’accès anticipé</h1>
               <p className="fsub">On te prévient dès que ton accès est ouvert, avec le tarif avant toute demande de paiement. Pas de mot de passe pour l’instant.</p>
               <div className="fcard fform">
                 <label>Ton prénom<input value={first} onChange={e => setFirst(e.target.value)} autoComplete="given-name" /></label>
                 <label>Ton email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
               </div>
+              <div className="fguar">
+                <span className="fshield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.100 7.900-7.500 9.500C7.600 19.400 4.500 16.100 4.500 11.500V6z" /><path d="M8.800 12.200l2.300 2.300 4.200-4.500" /></svg></span>
+                <div><b>Remboursable sous 48 h</b><p>Quand les abonnements ouvriront, tu pourras te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div>
+              </div>
             </section>
           )}
 
-          {msg && step < 5 && <div className="fmsg"><span className="fmi">i</span><p>{msg}</p></div>}
-
-          <div className="fnav">
-            {step > 0 ? <button type="button" className="fprev" onClick={() => setStep(step - 1)}>← Précédent</button> : <span />}
-            {step < 6
-              ? <button type="button" className="fnext" disabled={!canNext} onClick={() => setStep(step + 1)}>{step === 5 ? 'Garder mon plan' : 'Continuer'} →</button>
-              : <button type="button" className="fnext" disabled={!canNext || busy} onClick={finish}>{busy ? 'Envoi…' : 'Rejoindre l’accès anticipé'}</button>}
-          </div>
-          {step === 6 && <>{err && <p className="ferr">{err}</p>}<p className="fnote">En continuant, tu acceptes que ton email et tes réponses soient utilisés pour t’informer de l’ouverture. <a href="/confidentialite">Confidentialité</a></p></>}
+          {!['likert', 'account'].includes(S.t) && (
+            <div className="fnav"><span />
+              <button type="button" className="fnext" disabled={!canNext} onClick={next}>{S.t === 'info' ? S.btn : S.t === 'plan' ? 'Garder mon plan' : S.t === 'calc' ? 'Voir mon plan' : 'Continuer'} →</button>
+            </div>
+          )}
+          {S.t === 'account' && (
+            <>
+              <div className="fnav"><span /><button type="button" className="fnext" disabled={!canNext || busy} onClick={finish}>{busy ? 'Envoi…' : 'Rejoindre l’accès anticipé'}</button></div>
+              {err && <p className="ferr">{err}</p>}
+              <p className="fnote">En continuant, tu acceptes que ton email et tes réponses soient utilisés pour t’informer de l’ouverture. <Link href="/confidentialite">Confidentialité</Link></p>
+            </>
+          )}
         </main>
       </div>
+      <footer className="ffoot">
+        <div className="flow-in">
+          <p>{`Remboursable sous 48 h à l’ouverture des abonnements. `}<Link href="/remboursement">Conditions de remboursement</Link></p>
+          <p><Link href="/mentions-legales">Mentions légales</Link> · <Link href="/confidentialite">Confidentialité</Link></p>
+        </div>
+      </footer>
     </div>
   );
 }
