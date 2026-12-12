@@ -78,7 +78,7 @@ export default function Onboarding() {
     router.push('/merci');
   };
 
-  const Check = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0c10" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
+  const Check = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
   const Opt = ({ on, onClick, children, small }) => (
     <button type="button" className={'fopt' + (on ? ' on' : '') + (small ? ' sm' : '')} onClick={onClick} aria-pressed={on}>
       <span className="fbox">{on && <Check />}</span><span className="flab">{children}</span>
@@ -180,7 +180,7 @@ export default function Onboarding() {
             </section>
           )}
 
-          {msg && step < 5 && <div className="fmsg">{msg}</div>}
+          {msg && step < 5 && <div className="fmsg"><span className="fmi">i</span><p>{msg}</p></div>}
 
           <div className="fnav">
             {step > 0 ? <button type="button" className="fprev" onClick={() => setStep(step - 1)}>← Précédent</button> : <span />}
