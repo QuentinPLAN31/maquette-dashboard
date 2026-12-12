@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Phone3D from '@/components/Phone3D';
 import Sky from '@/components/Sky';
 import { useLang } from '@/components/LangProvider';
+import { RATING } from '@/lib/config';
 
 export default function Landing() {
   const { t } = useLang();
@@ -16,11 +17,18 @@ export default function Landing() {
           <h1>{t.h1a} <em>{t.h1b}</em></h1>
           <p className="sub">{t.sub}</p>
           <Link href="/onboarding" className="btn big white">{t.main}</Link>
+          {RATING ? (
+            <div className="rating">
+              <span className="stars">{[0, 1, 2, 3, 4].map(i => <b key={i}><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l3 7 7.500.6-5.700 4.900 1.800 7.300L12 17.800 5.400 21.800l1.800-7.300L1.500 9.600 9 9z" /></svg></b>)}</span>
+              <span className="score">{RATING.score}/5</span><em className="sep dark" /><span className="rlab">{RATING.label}</span>
+            </div>
+          ) : (
           <div className="trust">
             {t.trust.map((x, i) => (
               <span key={x}>{i > 0 && <em className="sep" />}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2.5l2.4 1.6 2.9-.1 1.2 2.6 2.4 1.6-.5 2.9 1 2.7-1.9 2.2-.5 2.9-2.8.8-2 2.1-2.6-1.3-2.6 1.3-2-2.1-2.8-.8-.5-2.9L2.700 12.700l1-2.700-.5-2.900 2.400-1.600L6.800 3.500l2.900.1z" transform="translate(0 .5) scale(.96)"/><path d="M8.300 12.200l2.600 2.600 4.900-5"/></svg>{x}</span>
             ))}
           </div>
+          )}
           <Phone3D />
         </div>
       </section>
