@@ -35,8 +35,12 @@ const SCREENS = [
       ['moyenne', 'Entre 1 000 et 10 000 abonnés', 'Ton audience est un vrai atout pour négocier un meilleur tarif.'],
       ['grande', 'Plus de 10 000 abonnés', 'Tu peux viser des marques plus grandes et des tarifs plus élevés dès le départ.']] },
   { t: 'info', id: 'explain', k: 'En trente secondes', title: 'Concrètement, comment tu es payé ?',
-    body: 'Un service en ligne (SaaS), c’est un logiciel qu’on utilise par abonnement : Notion, Canva, Shopify… Ces entreprises paient des créateurs pour le montrer en vidéo. Les marques e-commerce (beauté, mode, déco) font pareil avec leurs produits. Tu tournes une fois, l’outil monte plusieurs variantes.',
-    point: ['1', 'Le revenu se répète', 'Une marque qui commande 4 vidéos par mois à 30 € rapporte 120 € chaque mois. Avec 5 marques, ça fait 600 € par mois. Exemple chiffré, pas une promesse.'], btn: 'Compris' },
+    body: 'Un service en ligne (SaaS), c’est un logiciel qu’on utilise par abonnement : Shopify, HubSpot… Ces entreprises paient des créateurs pour le montrer en vidéo. Les marques e-commerce (beauté, mode, déco) font pareil avec leurs produits. Tu tournes une fois, l’outil monte plusieurs variantes.',
+    point: ['1', 'Le revenu se répète', 'Une vidéo tous les deux jours à 30 €, ça fait environ 450 € par mois. À une vidéo par jour, 900 €.'], btn: 'Compris' },
+  { t: 'single', id: 'face', k: 'Face caméra', q: 'Filmer ton visage, tu en penses quoi ?',
+    opts: [['ok', 'Ça ne me dérange pas', 'Parfait : c’est ce que les marques préfèrent, et tu gagneras vite en aisance.'],
+      ['filtres', 'Je suis un peu gêné(e)', 'Pas de souci : tu peux utiliser des filtres, un fond flou ou des retouches directement dans le studio.'],
+      ['ia', 'Je préfère ne pas montrer mon visage', 'Tu peux utiliser un visage généré par IA, intégré à l’app. Tu indiques simplement à la marque que le visage est généré.']] },
   { t: 'info', id: 'almost', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
   { t: 'single', id: 'block', k: 'Ce qui bloque', q: 'Qu’est-ce qui t’empêche d’atteindre ce rêve ?', custom: true,
     opts: [['methode', 'Le manque de méthode', 'C’est précisément ce qu’on est là pour te donner. Une méthode s’apprend en quelques jours, la motivation, elle, ne s’achète pas.'],
@@ -180,15 +184,16 @@ export default function Onboarding() {
               <h1>{S.title}</h1>
               <p className="flead">Des entreprises paient des gens comme toi pour présenter leur produit dans une courte vidéo face caméra. C’est tout.</p>
               <ul className="fwho">
-                <li><span>💻</span><p><b>Les services en ligne (SaaS)</b> : des logiciels qu’on utilise par abonnement, comme Notion ou Canva. Ils ont besoin de voix pour expliquer ce qu’ils font.</p></li>
+                <li><span>💻</span><p><b>Les services en ligne (SaaS)</b> : des logiciels qu’on utilise par abonnement, comme Shopify ou HubSpot. Ils ont besoin de voix pour expliquer ce qu’ils font.</p></li>
                 <li><span>🛍️</span><p><b>Les boutiques en ligne</b> : beauté, mode, déco… elles veulent montrer leurs produits en situation.</p></li>
+                <li><span>🎬</span><p><b>Pas à l’aise face caméra ?</b> Filtres, fond flou, retouches, ou visage généré par IA : on te propose des solutions dans l’app.</p></li>
               </ul>
               <div className="fpay">
                 <div><b>30 €</b><span>par vidéo</span></div>
                 <i>×</i>
-                <div><b>4</b><span>vidéos par mois</span></div>
+                <div><b>20</b><span>vidéos par mois</span></div>
                 <i>=</i>
-                <div className="gold"><b>120 €</b><span>chaque mois, avec une seule marque</span></div>
+                <div className="gold"><b>600 €</b><span>chaque mois, avec quelques marques</span></div>
               </div>
             </section>
           )}
