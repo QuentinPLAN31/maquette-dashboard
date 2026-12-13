@@ -2,12 +2,17 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { WhopCheckoutEmbed } from '@whop/checkout/react';
+import { useMemo, useState } from 'react';
+import { WhopElements, Checkout, CheckoutElement } from '@whop/elements-react';
+import { loadWhop } from '@whop/elements';
 
 // Paiement intégré Whop (carte, Apple Pay, Google Pay, etc.) dans une fenêtre sur le site.
 // Les données bancaires sont saisies dans le cadre Whop : elles ne passent jamais par ce site.
 export default function CheckoutModal({ plan, email, onClose }) {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  const elements = useMemo(() => (typeof window !== 'undefined' ? loadWhop() : null), []);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     const k = e => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', k);
@@ -26,16 +31,14 @@ export default function CheckoutModal({ plan, email, onClose }) {
         </div>
         {plan.days > 0 && <p className="fpay-note">Sans engagement · résiliable à tout moment</p>}
         <div className="fpay-embed">
-          <WhopCheckoutEmbed
-            planId={plan.planId}
-            theme="dark"
-            locale="fr"
-            skipRedirect
-            prefill={email ? { email } : undefined}
-            themeOptions={{ accentColor: 'blue', backgroundColor: '#0f1116', borderRadius: 14 }}
-            onComplete={() => router.push('/merci')}
-            fallback={<p className="fnote" style={{ padding: 24 }}>Chargement du paiement sécurisé…</p>}
-          />
+          {mounted && (
+            <WhopElements elements={elements} locale="fr" appearance={{ theme: { appearance: 'dark', accentColor: 'blue' } }}>
+              <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
+                <CheckoutElement buyerEmail={email || undefined} />
+              </Checkout>
+            </WhopElements>
+          )}
+          {!mounted && <p className="fnote" style={{ padding: 24 }}>Chargement du paiement sécurisé…</p>}
         </div>
         <p className="fpay-sec">🔒 Paiement sécurisé, encaissé par Whop</p>
         <p className="fpay-fb">Le paiement ne s’affiche pas ? <a href={plan.link} target="_blank" rel="noopener noreferrer">Payer sur la page sécurisée Whop ↗</a></p>
