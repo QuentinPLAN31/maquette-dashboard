@@ -15,7 +15,7 @@ import './flow.css';
 const EMOJI = { Finance: '💶', Productivité: '⚡', Marketing: '📣', Création: '🎨', Beauté: '💄', 'Sport & bien-être': '🏃', Mode: '👗', 'Maison & déco': '🏠', Alimentation: '🍎', Éducation: '🎓' };
 // Hypothèses fictives de la maquette, annoncées comme telles à l’écran.
 const payFor = g => (g < 1000 ? 30 : g < 3000 ? 40 : g < 6000 ? 60 : 80);
-const TIERS = [[300, 'Tes premiers revenus', 'Un excellent palier pour valider la méthode.'], [1000, 'Un vrai complément', 'De quoi payer tes abonnements et tes sorties.'], [2000, 'Un revenu d’appoint solide', 'Le loyer d’un petit appartement, couvert par tes vidéos.'], [4000, 'Un salaire à temps plein', 'Tes vidéos deviennent ton revenu principal.'], [7000, 'Mieux qu’un salaire', 'Un niveau que peu de gens atteignent en quelques mois.'], [Infinity, 'Un autre niveau', 'Tu vises haut : le rythme sera soutenu, mais l’outil est fait pour ça.']];
+const TIERS = [[300, 'Tes premiers revenus', 'Un excellent palier pour valider la méthode.'], [1000, 'Un vrai complément', 'De quoi payer tes abonnements et tes sorties.'], [2000, 'Un revenu d’appoint solide', 'Le loyer d’un petit appartement, couvert par tes vidéos.'], [4000, 'Un salaire à temps plein', 'Tes vidéos deviennent ton revenu principal.'], [7000, 'Mieux qu’un salaire', 'Un niveau que peu de gens atteignent en quelques mois.'], [10000, 'Très ambitieux', 'Il faudra travailler avec beaucoup de marques et publier presque tous les jours.'], [20000, 'Une vraie entreprise', 'À ce niveau, tu fais tourner plusieurs marques en parallèle, avec un gros volume de vidéos.'], [30000, 'Un objectif d’entrepreneur', 'Très ambitieux : il demande un rythme soutenu, beaucoup de marques et de la régularité.'], [Infinity, '30 000 € et plus', 'Le plafond de l’échelle. Atteignable seulement avec un énorme volume et un vrai réseau de marques.']];
 const PER_BRAND = 4;
 const HOURS_PER_VIDEO = 1.5;
 const fmt = n => n.toLocaleString('fr-FR');
@@ -42,7 +42,12 @@ const SCREENS = [
     opts: [['ok', 'Ça ne me dérange pas', 'Parfait : c’est ce que les marques préfèrent, et tu gagneras vite en aisance.'],
       ['filtres', 'Je suis un peu gêné(e)', 'Pas de souci : tu peux utiliser des filtres, un fond flou ou des retouches directement dans le studio.'],
       ['ia', 'Je préfère ne pas montrer mon visage', 'Tu peux utiliser un visage généré par IA, intégré à l’app. Tu indiques simplement à la marque que le visage est généré.']] },
-  { t: 'hero', id: 'shoot', icon: 'phone', k: 'Le tournage', title: 'Tu filmes une fois. L’outil fait le reste.', body: 'Pas besoin de savoir monter : tu te filmes avec le prompteur, et les variantes sont assemblées pour toi.', btn: 'Suivant' },
+  { t: 'steps', id: 'shoot', k: 'Ton tournage', title: 'Voilà comment tu tournes,', dim: 'étape par étape.', btn: 'Suivant', items: [
+    ['Tu choisis une marque', 'Le Studio te donne le texte à dire, découpé en morceaux courts : accroche, contenu, offre, conclusion.'],
+    ['Tu te filmes une seule fois', 'Avec ton téléphone et le prompteur. Tu peux recommencer un morceau sans tout refaire.'],
+    ['L’outil assemble les variantes', 'Il combine tes morceaux et te prépare plusieurs vidéos différentes, sans que tu montes rien.'],
+    ['Tu envoies et tu publies', 'Tu proposes tes vidéos à la marque, puis tu les publies sur TikTok, Instagram ou Snapchat.'],
+  ] },
   { t: 'info', id: 'almost', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
   { t: 'single', id: 'block', k: 'Ce qui bloque', q: 'Qu’est-ce qui t’empêche d’atteindre ce rêve ?', custom: true,
     opts: [['methode', 'Le manque de méthode', 'C’est précisément ce qu’on est là pour te donner. Une méthode s’apprend en quelques jours, la motivation, elle, ne s’achète pas.'],
@@ -58,14 +63,23 @@ const SCREENS = [
   { t: 'single', id: 'gear', k: 'Ton matériel', q: 'Avec quoi vas-tu filmer ?',
     opts: [['telephone', 'Mon téléphone seulement', 'Un téléphone suffit : tu peux filmer directement depuis le Studio, avec le prompteur.'],
       ['materiel', 'Un téléphone, un micro et un éclairage', 'Tu auras une image plus propre, mais ça ne change pas ton plan de départ.']] },
-  { t: 'hero', id: 'aim', icon: 'target', k: 'L’objectif', title: 'Vise un vrai complément.', body: 'Chaque marque paie à sa façon. À toi de choisir le rythme qui te convient, et de le tenir.', btn: 'Continuer' },
+  { t: 'steps', id: 'aim', k: 'Ton parcours', title: 'Du premier message', dim: 'à ton premier accord.', btn: 'Continuer', items: [
+    ['Tu contactes tes premières marques', 'Un message prêt à copier, adapté à chaque marque de ta liste.'],
+    ['Elles te répondent', 'Tu suis les réponses dans ton tableau de bord et tu relances au bon moment.'],
+    ['Vous vous mettez d’accord', 'Tu fixes avec la marque ce qu’elle te paie et ce qu’elle attend de toi.'],
+    ['Tu livres et tu suis tes revenus', 'Tu envoies la vidéo, puis tu vois dans l’app ce que chaque marque t’a payé.'],
+  ] },
   { t: 'goal', id: 'goal', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois dans 3 mois ?' },
   { t: 'variants', id: 'variants', k: 'Un seul tournage', title: 'Ça paraît beaucoup ? Pas tant que ça.' },
   { t: 'compare', id: 'compare', k: 'Avant, après', title: 'Ce qui change dans ta façon de faire.' },
   { t: 'calc', id: 'calc', k: 'Calcul en cours' },
   { t: 'plan', id: 'plan', k: 'Ton plan' },
   { t: 'account', id: 'account', k: 'Dernière étape' },
-  { t: 'steps', id: 'how', k: 'Ce qu’on fait maintenant', btn: 'Continuer' },
+  { t: 'steps', id: 'how', k: 'Ce qu’on fait maintenant', title: 'voilà comment on t’amène', dim: 'à tes premiers accords.', name: true, earn: true, btn: 'Continuer', items: [
+    ['On classe les marques pour toi', 'Une banque triée par besoin de contenu, selon tes univers et ton audience.'],
+    ['On t’aide à tourner', 'Le Studio, le prompteur et les variantes automatiques, sans montage.'],
+    ['On t’aide à contacter les marques', 'Messages prêts à envoyer et suivi de chaque échange.'],
+  ] },
   { t: 'method', id: 'method', k: 'Ce qui te sépare de tout ça', title: 'La seule chose qui te retient, c’est une méthode claire et une structure à appliquer.', body: 'Pas plus de motivation, de temps ou de talent. Une méthode.', btn: 'Voir les formules' },
   { t: 'promise', id: 'promise', k: 'On a une promesse à te faire' },
   { t: 'pricing', id: 'pricing', k: 'Ton offre' },
@@ -74,15 +88,6 @@ const LIKERT = ['Pas du tout', 'Plutôt non', 'Je ne sais pas', 'Plutôt oui', '
 const CALC_STEPS = ['Analyse de tes réponses', 'Identification de tes univers', 'Croisement avec les marques qui paient', 'Assemblage de ta projection'];
 const CALC_QS = [['comfort', 'Tu es à l’aise pour te filmer face caméra ?'], ['contact', 'Tu es prêt à envoyer ton premier message à une marque cette semaine ?']];
 
-const ICO = {
-  phone: <svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#aab1c2" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><rect x="30" y="8" width="36" height="80" rx="9" /><path d="M42 18h12M38 40h20M38 50h20M38 60h12" /></svg>,
-  target: <svg width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#aab1c2" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><circle cx="48" cy="48" r="34" /><circle cx="48" cy="48" r="20" /><circle cx="48" cy="48" r="6" /></svg>,
-};
-const HOW = [
-  ['On te classe les marques qui paient pour ton univers', 'Une banque de marques triée par besoin de contenu, avec le message prêt à envoyer.'],
-  ['Tu tournes une fois, l’outil assemble les variantes', 'Le Studio te guide avec un prompteur et monte plusieurs versions de ta vidéo.'],
-  ['Tu les proposes aux marques et tu suis tes accords', 'Tes échanges, tes accords et tes revenus sont réunis dans ton tableau de bord.'],
-];
 const Check = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
 const Opt = ({ on, onClick, children, small, icon }) => (
   <button type="button" className={'fopt' + (on ? ' on' : '') + (small ? ' sm' : '')} onClick={onClick} aria-pressed={on}>
@@ -110,6 +115,29 @@ export default function Onboarding() {
   const set = (k, v) => setA(p => ({ ...p, [k]: v }));
   const [planId, setPlanId] = useState('m3');
   const [pay, setPay] = useState(false);
+  // Reprise : on garde l'avancement dans l'onglet pour qu'un rechargement ne ramène pas au début.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('lp-flow');
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (typeof d.step === 'number' && d.step < SCREENS.length) setStep(d.step);
+        if (d.a) setA(d.a);
+        if (d.custom) setCustom(d.custom);
+        if (d.email) setEmail(d.email);
+        if (d.first) setFirst(d.first);
+        if (d.planId) setPlanId(d.planId);
+      }
+    } catch (e) {}
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try { sessionStorage.setItem('lp-flow', JSON.stringify({ step, a, custom, email, first, planId })); } catch (e) {}
+  }, [ready, step, a, custom, email, first, planId]);
+  const goPay = () => { setStep(SCREENS.findIndex(x => x.t === 'pricing')); window.scrollTo(0, 0); };
+
   const plan = PLANS.find(p => p.id === planId);
   const next = () => setStep(s => Math.min(s + 1, SCREENS.length - 1));
   const back = () => setStep(s => Math.max(s - 1, 0));
@@ -156,14 +184,17 @@ export default function Onboarding() {
     return true;
   })();
   const barPct = Math.round(((step + 1) / SCREENS.length) * 100);
-  const goalLabel = goal >= 10000 ? '10 000 € +' : fmt(goal) + ' €';
+  const goalLabel = goal >= 30000 ? '30 000 € +' : fmt(goal) + ' €';
 
   return (
     <div className="flow-page">
       <header className="flow-head">
         <div className="flow-in">
           <Logo />
-          <Link href="/" className="flow-back">← Retour à l’accueil</Link>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            {process.env.NEXT_PUBLIC_HIDE_DEV !== '1' && <button type="button" className="fdev" onClick={goPay}>⚡ Aller au paiement (test)</button>}
+            <Link href="/" className="flow-back">← Retour à l’accueil</Link>
+          </div>
         </div>
       </header>
       <div className="flow-in">
@@ -225,34 +256,35 @@ export default function Onboarding() {
             </section>
           )}
 
-          {S.t === 'hero' && (
-            <section className="fhero2">
-              <div className="fhero2-ico">{ICO[S.icon]}</div>
-              <p className="fk">{S.k}</p>
-              <h1>{S.title}</h1>
-              <p className="fsub big">{S.body}</p>
-              <button type="button" className="fnext" onClick={next}>{S.btn} →</button>
-            </section>
-          )}
-
           {S.t === 'compare' && (
             <section>
               <p className="fk">{S.k}</p>
               <h1>{S.title}</h1>
               <div className="fcmp">
-                <div className="fcard"><b className="fcmp-t">Avant</b><ul><li>Tu cherches les marques une par une</li><li>Tu ne sais pas quoi leur écrire</li><li>Tu montes chaque vidéo à la main</li><li>Tes échanges sont éparpillés</li></ul></div>
-                <div className="fcard on"><b className="fcmp-t">Avec {APP_NAME}</b><ul><li>Les marques sont classées pour toi</li><li>Le message est prêt à copier</li><li>Un tournage, plusieurs variantes</li><li>Tout est suivi au même endroit</li></ul></div>
+                <div className="fcmp-c bad">
+                  <b className="fcmp-t">Avant</b>
+                  {['Tu cherches les marques une par une', 'Tu montes chaque vidéo à la main', 'Tes échanges sont éparpillés'].map(x => <p key={x}><i>✕</i>{x}</p>)}
+                </div>
+                <div className="fcmp-c good">
+                  <b className="fcmp-t">Avec {APP_NAME}</b>
+                  {['Les marques sont classées pour toi', 'Un tournage, plusieurs variantes', 'Tout est suivi au même endroit'].map(x => <p key={x}><i>✓</i>{x}</p>)}
+                </div>
               </div>
-              <p className="fnote">Ce tableau décrit la méthode, pas un résultat chiffré : les accords dépendent de ce que tu proposes aux marques.</p>
             </section>
           )}
 
           {S.t === 'steps' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{first.trim() ? first.trim() + ', v' : 'V'}oilà comment on t’amène <span className="fdim">à tes premiers accords.</span></h1>
+              <h1>{S.name ? (first.trim() ? first.trim().charAt(0).toUpperCase() + first.trim().slice(1) + ', ' + S.title : S.title.charAt(0).toUpperCase() + S.title.slice(1)) : S.title} <span className="fdim">{S.dim}</span></h1>
               <div className="fhow">
-                {HOW.map(([h], i) => <div className="fhow-i" key={h}><span>{String(i + 1).padStart(2, '0')}</span><b>{h}</b></div>)}
+                {S.items.map(([h, d], i) => <div className="fhow-i" key={h} style={{ animationDelay: i * 120 + 'ms' }}><span>{String(i + 1).padStart(2, '0')}</span><div><b>{h}</b><p>{d}</p></div></div>)}
+                {S.earn && (
+                  <div className="fhow-i earn" style={{ animationDelay: S.items.length * 120 + 'ms' }}>
+                    <span>{String(S.items.length + 1).padStart(2, '0')}</span>
+                    <div><b>Tu postes les vidéos pour les marques et tu gagnes</b><strong className="fearn">{goalLabel} <em>par mois</em></strong></div>
+                  </div>
+                )}
               </div>
             </section>
           )}
@@ -312,8 +344,8 @@ export default function Onboarding() {
                   <div className="fmoney">{goalLabel}</div>
                   <span className="fper">par mois</span>
                 </div>
-                <input type="range" min="100" max="10000" step="100" value={goal} onChange={e => set('goal', +e.target.value)} style={{ '--p': ((goal - 100) / 9900) * 100 + '%' }} aria-label="Objectif mensuel" />
-                <div className="fscale"><span>100 €</span><span>10 000 € +</span></div>
+                <input type="range" min="100" max="30000" step="100" value={goal} onChange={e => set('goal', +e.target.value)} style={{ '--p': ((goal - 100) / 29900) * 100 + '%' }} aria-label="Objectif mensuel" />
+                <div className="fscale"><span>100 €</span><span>30 000 € +</span></div>
                 <p className="ftier"><b>{tier[1]}</b> · {tier[2]}</p>
                 <div className="fstat2">
                   <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
@@ -434,7 +466,7 @@ export default function Onboarding() {
 
           {pay && plan && <CheckoutModal plan={plan} email={email.trim()} onClose={() => setPay(false)} />}
 
-          {!['likert', 'account', 'promise', 'pricing', 'hero', 'method'].includes(S.t) && (
+          {!['likert', 'account', 'promise', 'pricing', 'method'].includes(S.t) && (
             <div className="fnav"><span />
               <button type="button" className="fnext" disabled={!canNext} onClick={next}>{S.t === 'info' || S.t === 'steps' ? S.btn : S.t === 'plan' ? 'Garder mon plan' : S.t === 'calc' ? 'Voir mon plan' : 'Continuer'} →</button>
             </div>
