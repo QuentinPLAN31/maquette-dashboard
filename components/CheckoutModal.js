@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { WhopElements, Checkout, CheckoutElement } from '@whop/elements-react';
+import { createPortal } from 'react-dom';
+import { WhopElements, Checkout, CheckoutElement, ExpressCheckoutElement } from '@whop/elements-react';
 import { loadWhop } from '@whop/elements';
 
 // Paiement intégré Whop (carte, Apple Pay, Google Pay, etc.) dans une fenêtre sur le site.
@@ -21,7 +22,8 @@ export default function CheckoutModal({ plan, email, onClose }) {
     return () => { document.removeEventListener('keydown', k); document.body.style.overflow = prev; };
   }, [onClose]);
   const price = String(plan.price).replace('.', ',') + ',00 €';
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <div className="fmodal" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="fmodal-in pay">
         <div className="fmodal-h"><b>{plan.name} · {price}</b><button type="button" aria-label="Fermer" onClick={onClose}>×</button></div>
@@ -31,19 +33,23 @@ export default function CheckoutModal({ plan, email, onClose }) {
         </div>
         {plan.days > 0 && <p className="fpay-note">Sans engagement · résiliable à tout moment</p>}
         <div className="fpay-embed">
-          {mounted && (
+          {(
             <WhopElements elements={elements} locale="fr" appearance={{ theme: { appearance: 'dark', accentColor: 'blue' } }}>
+              <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
+                <ExpressCheckoutElement wallets={{ payPal: 'never' }} />
+              </Checkout>
+              <p className="fpay-or">Ou paie par carte</p>
               <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
                 <CheckoutElement buyerEmail={email || undefined} />
               </Checkout>
             </WhopElements>
           )}
-          {!mounted && <p className="fnote" style={{ padding: 24 }}>Chargement du paiement sécurisé…</p>}
         </div>
         <p className="fpay-sec">🔒 Paiement sécurisé, encaissé par Whop</p>
         <p className="fpay-fb">Le paiement ne s’affiche pas ? <a href={plan.link} target="_blank" rel="noopener noreferrer">Payer sur la page sécurisée Whop ↗</a></p>
         <p className="fpay-fb sm">Elle s’ouvre dans un autre onglet. Une fois payé, reviens sur celui-ci.</p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

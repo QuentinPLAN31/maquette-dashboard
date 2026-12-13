@@ -338,3 +338,9 @@ body:has(.flow-page) { background: #0a0b0f; }
 .fdev { background: transparent; border: 1px dashed #5a6070; color: #aab1c2; border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
 .fdev:hover { border-color: #fff; color: #fff; }
 @media (max-width: 640px) { .fdev { font-size: 12px; padding: 6px 8px; } }
+
+.fmodal { color-scheme: dark; overscroll-behavior: contain; }
+.fmodal iframe { color-scheme: dark; background: transparent; }
+.fmodal-in.pay { margin-bottom: 40px; }
+
+.fpay-or{text-align:center;color:#9aa3b8;font-size:13px;margin:10px 0}
