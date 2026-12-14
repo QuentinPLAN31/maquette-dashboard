@@ -86,7 +86,7 @@ export default function Landing() {
       <section className="refs">
         <div className="s-in">
           <h2>{t.refsT || DICT.fr.refsT}</h2>
-          <div className="marquee"><div className="marquee-track">{[0, 1, 2, 3].map(k => LOGOS.brands.map(l => <span key={k + l.title} className="refs-item" aria-hidden={k > 0}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>))}</div></div>
+          <div className="marquee"><div className="marquee-track">{[0, 1, 2, 3].map(k => LOGOS.brands.map(l => <span key={k + l.title} className="refs-item" aria-hidden={k > 0}>{l.img ? <span className="refs-img" role="img" aria-label={l.title} style={{ WebkitMaskImage: `url(${l.img})`, maskImage: `url(${l.img})`, width: Math.round(30 * l.ratio) }} /> : <><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</>}</span>))}</div></div>
           <p className="refs-note">{t.refsNote || DICT.fr.refsNote}</p>
           <div className="refs-pub"><span>{t.pubT || DICT.fr.pubT}</span>{LOGOS.platforms.map(l => <span key={l.title} className="refs-item sm"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>)}</div>
         </div>
@@ -107,6 +107,20 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="questions" className="block alt">
+        <div className="s-in faq-grid">
+          <div className="faq-side">
+            <span className="faq-k">FAQ</span>
+            <h2>{t.faqT}</h2>
+            <p>{t.faqSub || DICT.fr.faqSub}</p>
+            <Link href="/onboarding" className="btn big">{t.main}</Link>
+          </div>
+          <div className="faq-list">
+            {t.faq.filter((_, i) => i !== 3).map(([q, a], i) => <details key={q}><summary><em>{i + 1}</em>{q}</summary><p>{a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
       {TESTIMONIALS.length > 0 && (
         <section className="testi sec-sep">
           <div className="s-in">
@@ -123,20 +137,6 @@ export default function Landing() {
           </div>
         </section>
       )}
-
-      <section id="questions" className="block alt">
-        <div className="s-in faq-grid">
-          <div className="faq-side">
-            <span className="faq-k">FAQ</span>
-            <h2>{t.faqT}</h2>
-            <p>{t.faqSub || DICT.fr.faqSub}</p>
-            <Link href="/onboarding" className="btn big">{t.main}</Link>
-          </div>
-          <div className="faq-list">
-            {t.faq.filter((_, i) => i !== 3).map(([q, a], i) => <details key={q}><summary><em>{i + 1}</em>{q}</summary><p>{a}</p></details>)}
-          </div>
-        </div>
-      </section>
     </>
   );
 }

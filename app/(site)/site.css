@@ -384,3 +384,5 @@ main > section, .lp-sections > section { position: relative; }
 .s-brand { display: inline-flex; align-items: center; gap: 14px; }
 .logo { line-height: 0; }
 @media (max-width: 520px) { .logo svg { height: 26px; width: auto; } }
+
+.refs-img { display: inline-block; height: 30px; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; }
