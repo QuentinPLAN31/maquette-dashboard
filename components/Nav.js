@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { APP_NAME } from '@/lib/config';
+import BrandLogo from './BrandLogo';
 
 const I = {
   home: <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
@@ -18,7 +19,7 @@ export default function Nav() {
   const path = usePathname();
   return (
     <aside className="side">
-      <Link href="/accueil" className="side-logo"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#fff" /><path d="M43.500 24A14 14 0 1 0 43.500 40" fill="none" stroke="#1d3fd6" strokeWidth="7" strokeLinecap="round" /><circle cx="47.500" cy="32" r="4.500" fill="var(--accent2)" /></svg><span>{APP_NAME}</span></Link>
+      <Link href="/accueil" className="side-logo" aria-label={APP_NAME}><BrandLogo height={30} /></Link>
       <nav>
         {LINKS.map(([h, l, ic]) => (
           <Link key={h} href={h} className={path === h ? 'on' : ''}>

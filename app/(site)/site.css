@@ -368,3 +368,19 @@ main > section, .lp-sections > section { position: relative; }
 .tpmini { display: inline-block; width: 92px; height: 17px; margin-left: 10px; vertical-align: -3px; } .tpmini img { width: 100%; height: 100%; display: block; }
 .ex-tag { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #fff3cd; color: #7a5a00; vertical-align: 2px; }
 .testi-card .tpmini img { width: 100%; height: 100%; border-radius: 0; margin: 0; background: none; }
+
+.hero2 { min-height: min(780px, 100svh); padding-bottom: 0; }
+.refs { padding: 56px 0 40px !important; }
+.refs h2 { font-size: clamp(24px, 3vw, 36px); margin: 0 0 34px; }
+.refs-item { font-size: 24px; gap: 12px; }
+.refs-item svg { width: 34px; height: 34px; }
+.refs-item.sm { font-size: 18px; }
+.refs-item.sm svg { width: 24px; height: 24px; }
+.marquee-track { gap: 84px; }
+.refs-note { font-size: 14px; margin: 24px 0 34px; }
+.refs-pub { font-size: 15px; gap: 14px 34px; }
+@media (max-width: 860px) { .hero2 { min-height: 0; } .refs-item { font-size: 20px; } .refs-item svg { width: 28px; height: 28px; } }
+
+.s-brand { display: inline-flex; align-items: center; gap: 14px; }
+.logo { line-height: 0; }
+@media (max-width: 520px) { .logo svg { height: 26px; width: auto; } }

@@ -110,7 +110,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 /* ===== Tableau de bord : même esthétique que le site ===== */
 .app-shell { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; background: radial-gradient(900px 420px at 80% -80px, rgba(109,139,255,.16), transparent 70%), var(--bg); }
 .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 22px 14px; color: #fff; background: linear-gradient(190deg, #0c1740 0%, #14289a 55%, #1d3fd6 100%); }
-.side-logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; text-decoration: none; color: #fff; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: -.01em; }
+.side-logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; line-height: 0; text-decoration: none; color: #fff; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: -.01em; }
 .side nav { display: flex; flex-direction: column; gap: 4px; }
 .side nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; color: #c9d4ff; font-weight: 600; font-size: 15px; text-decoration: none; transition: background .2s, color .2s; }
 .side nav a:hover { background: rgba(255,255,255,.09); color: #fff; }

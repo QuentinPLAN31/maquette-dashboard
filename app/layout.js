@@ -2,6 +2,7 @@ import './globals.css';
 import { APP_NAME } from '@/lib/config';
 
 export const metadata = {
+  metadataBase: new URL('https://www.look-pay.com'),
   title: APP_NAME + ' · trouve des marques qui te paient pour tes vidéos',
   description: 'Une banque de marques SaaS et e-commerce, un message prêt à envoyer, un seul tournage pour toutes tes vidéos. Sans commission.',
 };
