@@ -423,7 +423,7 @@ export default function Onboarding() {
               </div>
               <div className="fguar">
                 <span className="f48">48 h</span>
-                <div><b>Remboursable sous 48 h</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div>
+                <div><b>Remboursable sous 48 h</b><p>Tu peux demander le remboursement dans les 48 heures qui suivent ton paiement, si tu as appliqué la méthode. <Link href="/remboursement">Conditions</Link></p></div>
               </div>
             </section>
           )}
@@ -433,7 +433,7 @@ export default function Onboarding() {
               <p className="fpk"><Hl s={S.k} g="promesse" /></p>
               <div className="f48giant">48 h</div>
               <h1><Hl s="pour te faire rembourser." g="rembourser" /></h1>
-              <p className="fsub big">Si l’outil ne te convient pas, tu es remboursé intégralement, sans avoir à te justifier.</p>
+              <p className="fsub big">Applique la méthode : si l’outil ne te convient pas, tu es remboursé intégralement. Conditions détaillées avant ton paiement.</p>
               <div className="fnav" style={{ justifyContent: 'flex-start' }}><button type="button" className="fnext" onClick={next}>J’ai compris →</button></div>
             </section>
           )}
@@ -442,7 +442,7 @@ export default function Onboarding() {
             <section>
               <div className="fguar big">
                 <span className="f48">48 h</span>
-                <div><b>Pas satisfait ? On te rembourse intégralement.</b><span className="ftag">Garantie 48 h</span><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Voir les conditions</Link></p></div>
+                <div><b>Pas satisfait ? On te rembourse.</b><span className="ftag">Garantie 48 h</span><p>Remboursement possible dans les 48 heures qui suivent ton paiement, si tu as appliqué la méthode (625 variantes créées). <Link href="/remboursement">Voir les conditions</Link></p></div>
               </div>
               <h1><Hl s="Choisis ton plan." g="ton plan" /></h1>
               <div className="fplans">
@@ -492,7 +492,7 @@ export default function Onboarding() {
       </div>
       <footer className="ffoot">
         <div className="flow-in">
-          <p>{`Remboursable sous 48 h après ton paiement. `}<Link href="/remboursement">Conditions de remboursement</Link></p>
+          <p>{`Remboursable sous 48 h après ton paiement, sous conditions. `}<Link href="/remboursement">Conditions de remboursement</Link></p>
           <p><Link href="/mentions-legales">Mentions légales</Link> · <Link href="/confidentialite">Confidentialité</Link></p>
         </div>
       </footer>

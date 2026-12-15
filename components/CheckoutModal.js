@@ -15,6 +15,8 @@ export default function CheckoutModal({ plan, email, onClose }) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
+  const [ok, setOk] = useState(false);
+  const [shake, setShake] = useState(false);
   useEffect(() => { const t = setTimeout(() => setReady(true), 12000); return () => clearTimeout(t); }, []);
   const elements = useMemo(() => (typeof window !== 'undefined' ? loadWhop() : null), []);
   useEffect(() => setMounted(true), []);
@@ -33,10 +35,15 @@ export default function CheckoutModal({ plan, email, onClose }) {
         <div className="fmodal-h"><b>{plan.name} · {price}</b><button type="button" aria-label="Fermer" onClick={onClose}>×</button></div>
         <div className="fguar">
           <span className="f48">48 h</span>
-          <div><b>Satisfait ou remboursé.</b><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Conditions</Link></p></div>
+          <div><b>Satisfait ou remboursé.</b><p>Tu peux demander le remboursement dans les 48 heures qui suivent ton paiement, si tu as appliqué la méthode. <Link href="/remboursement">Conditions</Link></p></div>
         </div>
         {plan.days > 0 && <p className="fpay-note">Sans engagement · résiliable à tout moment</p>}
-        <div className="fpay-embed">
+        <label className={'fpay-cgv' + (shake ? ' shake' : '')}>
+          <input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} />
+          <span>J’accepte les <Link href="/cgv" target="_blank">CGV</Link>, avec accès immédiat et un droit de rétractation limité à 48 heures.</span>
+        </label>
+        <div className="fpay-wrap">
+        <div className={'fpay-embed' + (ok ? '' : ' locked')} inert={ok ? undefined : ''} aria-disabled={!ok}>
           {!ready && <div className="fpay-skel" aria-hidden="true"><i /><i /><i /><i /></div>}
           {(
             <WhopElements elements={elements} locale="fr" appearance={{ theme: { appearance: 'dark', accentColor: 'blue' } }}>
@@ -46,8 +53,10 @@ export default function CheckoutModal({ plan, email, onClose }) {
             </WhopElements>
           )}
         </div>
+        {!ok && <button type="button" className="fpay-gate" aria-label="Accepte les CGV pour payer" onClick={() => { setShake(true); setTimeout(() => setShake(false), 600); }} />}
+        </div>
         <p className="fpay-sec">🔒 Paiement sécurisé, encaissé par Whop</p>
-        <p className="fpay-fb">Le paiement ne s’affiche pas ? <a href={plan.link} target="_blank" rel="noopener noreferrer">Payer sur la page sécurisée Whop ↗</a></p>
+        <p className="fpay-fb">Le paiement ne s’affiche pas ? <a href={ok ? plan.link : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!ok}>Payer sur la page sécurisée Whop ↗</a></p>
         <p className="fpay-fb sm">Elle s’ouvre dans un autre onglet. Une fois payé, reviens sur celui-ci.</p>
       </div>
     </div>,

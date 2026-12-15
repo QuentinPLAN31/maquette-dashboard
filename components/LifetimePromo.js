@@ -29,7 +29,7 @@ export default function LifetimePromo() {
           <p className="fmodal-price"><s style={{ color: '#8a91a3', fontSize: 26, marginRight: 10 }}>{LIFETIME.price} €</s>{LIFETIME.promo} €</p>
           <p className="fmodal-unit">au lieu de {LIFETIME.price} €, sans renouvellement</p>
           <button type="button" className="fnext full" onClick={() => setPay(true)}>Profiter de l’offre</button>
-          <p className="fnote">Remboursable sous 48 h après paiement. <button type="button" onClick={close} style={{ background: 'none', border: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Non merci</button></p>
+          <p className="fnote">Remboursable sous 48 h après paiement, sous conditions. <button type="button" onClick={close} style={{ background: 'none', border: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Non merci</button></p>
         </div>
       </div>
     </div>
