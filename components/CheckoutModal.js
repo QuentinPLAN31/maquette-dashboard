@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { WhopElements, Checkout, CheckoutElement, ExpressCheckoutElement } from '@whop/elements-react';
+import { WhopElements, Checkout, CheckoutElement } from '@whop/elements-react';
 import { loadWhop } from '@whop/elements';
 
 // Paiement intégré Whop (carte, Apple Pay, Google Pay, etc.) dans une fenêtre sur le site.
@@ -40,10 +40,6 @@ export default function CheckoutModal({ plan, email, onClose }) {
           {!ready && <div className="fpay-skel" aria-hidden="true"><i /><i /><i /><i /></div>}
           {(
             <WhopElements elements={elements} locale="fr" appearance={{ theme: { appearance: 'dark', accentColor: 'blue' } }}>
-              <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
-                <ExpressCheckoutElement wallets={{ payPal: 'never' }} />
-              </Checkout>
-              <p className="fpay-or">Ou paie par carte</p>
               <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
                 <CheckoutElement buyerEmail={email || undefined} onReady={() => setReady(true)} />
               </Checkout>

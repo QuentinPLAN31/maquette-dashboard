@@ -39,15 +39,23 @@ function LangPicker() {
 export default function SiteHeader() {
   const home = usePathname() === '/';
   const { t } = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 24);
+    f();
+    window.addEventListener('scroll', f, { passive: true });
+    return () => window.removeEventListener('scroll', f);
+  }, []);
+  const over = home && !scrolled;
   return (
-    <header className={'s-head' + (home ? ' dark' : '')}>
+    <header className={'s-head' + (home ? ' dark' : '') + (scrolled ? ' scrolled' : '')}>
       <div className="s-in">
         <Logo />
         <nav className="s-nav">
           <Link href="/connexion">{t.space}</Link>
           <LangPicker />
         </nav>
-        <Link href="/onboarding" className={'btn sm' + (home ? ' white' : '')}>{t.cta}</Link>
+        <Link href="/onboarding" className={'btn sm' + (over ? ' white' : '')}>{t.cta}</Link>
       </div>
     </header>
   );

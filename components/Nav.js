@@ -22,7 +22,7 @@ export default function Nav() {
       <Link href="/accueil" className="side-logo" aria-label={APP_NAME}><BrandLogo height={30} /></Link>
       <nav>
         {LINKS.map(([h, l, ic]) => (
-          <Link key={h} href={h} className={path === h ? 'on' : ''}>
+          <Link key={h} href={h} data-tour={h} className={path === h ? 'on' : ''}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[ic]}</svg>
             <span>{l}</span>
           </Link>

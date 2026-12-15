@@ -18,7 +18,7 @@ export default function Home() {
   ];
   return (
     <>
-      <div className="welcome">
+      <div className="welcome" data-tour="welcome">
         <div>
           <p className="welcome-k">Ton espace</p>
           <h1>Bienvenue</h1>
@@ -31,7 +31,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" data-tour="steps">
         <h2>Premiers pas</h2>
         {steps.map(([l, h, ok], i) => (
           <div className="check" key={l}>
@@ -42,7 +42,7 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="stats">
+      <div className="stats" data-tour="stats">
         <div className="stat"><b>{contacted}</b>Marques contactées</div>
         <div className="stat"><b>{replied}</b>Réponses</div>
         <div className="stat"><b>{clips}</b>Clips filmés</div>

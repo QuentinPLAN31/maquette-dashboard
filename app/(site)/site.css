@@ -391,3 +391,9 @@ main > section, .lp-sections > section { position: relative; }
 .refs-pub > span:first-child { flex-basis: 100%; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8a91a8; margin-bottom: 2px; }
 .refs-pub .refs-item.sm { padding: 9px 18px 9px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: #4a5272; font-size: 15px; }
 .refs-pub .refs-item.sm svg { width: 20px; height: 20px; }
+
+.s-head.dark { position: fixed; top: 0; transition: background .25s, border-color .25s; }
+.s-head.dark.scrolled { background: rgba(251, 249, 246, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.s-head.dark.scrolled .logo, .s-head.dark.scrolled .s-nav a { color: var(--text); opacity: 1; }
+.s-head.dark.scrolled .lang-b { border-color: var(--border); color: var(--text); }
+.s-head.dark:not(.scrolled) .lp-pill { fill: #fff; }

@@ -25,6 +25,11 @@ export default function Reglages() {
         </div>
       </div>
       <div className="card">
+        <h2>Tutoriel</h2>
+        <p className="muted" style={{ marginTop: 0 }}>Revois la visite guidée des principales fonctionnalités.</p>
+        <button className="btn" onClick={() => window.dispatchEvent(new Event('lp-tour-start'))}>Revoir le tutoriel</button>
+      </div>
+      <div className="card">
         <h2>Maquette</h2>
         <button className="btn ghost" onClick={() => { resetStore(); window.location.reload(); }}>Réinitialiser les données de test</button>
       </div>

@@ -13,7 +13,7 @@ export default function BrandLogo({ height = 30, title = 'LookPay' }) {
       </defs>
       <g transform={`translate(0,${ty})`}>
         <path d={look} fill="currentColor" />
-        <rect x={pill.x} y={-ty} width={pill.w} height={pill.h} rx={pill.r} fill="url(#lp-g)" />
+        <rect className="lp-pill" x={pill.x} y={-ty} width={pill.w} height={pill.h} rx={pill.r} fill="url(#lp-g)" />
         <path d={pay} fill="#0b0d14" />
       </g>
     </svg>
