@@ -9,9 +9,13 @@ import { loadWhop } from '@whop/elements';
 
 // Paiement intégré Whop (carte, Apple Pay, Google Pay, etc.) dans une fenêtre sur le site.
 // Les données bancaires sont saisies dans le cadre Whop : elles ne passent jamais par ce site.
+export const preloadWhop = () => { try { if (typeof window !== 'undefined') loadWhop(); } catch (e) {} };
+
 export default function CheckoutModal({ plan, email, onClose }) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setReady(true), 12000); return () => clearTimeout(t); }, []);
   const elements = useMemo(() => (typeof window !== 'undefined' ? loadWhop() : null), []);
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -33,6 +37,7 @@ export default function CheckoutModal({ plan, email, onClose }) {
         </div>
         {plan.days > 0 && <p className="fpay-note">Sans engagement · résiliable à tout moment</p>}
         <div className="fpay-embed">
+          {!ready && <div className="fpay-skel" aria-hidden="true"><i /><i /><i /><i /></div>}
           {(
             <WhopElements elements={elements} locale="fr" appearance={{ theme: { appearance: 'dark', accentColor: 'blue' } }}>
               <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
@@ -40,7 +45,7 @@ export default function CheckoutModal({ plan, email, onClose }) {
               </Checkout>
               <p className="fpay-or">Ou paie par carte</p>
               <Checkout plan={plan.planId} returnUrl={typeof window !== 'undefined' ? window.location.origin + '/merci' : undefined} onComplete={() => router.push('/merci')}>
-                <CheckoutElement buyerEmail={email || undefined} />
+                <CheckoutElement buyerEmail={email || undefined} onReady={() => setReady(true)} />
               </Checkout>
             </WhopElements>
           )}

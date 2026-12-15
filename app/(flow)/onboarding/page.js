@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useBrands } from '@/lib/useBrands';
 import { THEMES, GENERAL } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
-import CheckoutModal from '@/components/CheckoutModal';
+import CheckoutModal, { preloadWhop } from '@/components/CheckoutModal';
 import { Logo } from '@/components/SiteHeader';
 import './flow.css';
 
@@ -18,69 +18,74 @@ const payFor = g => (g < 1000 ? 30 : g < 3000 ? 40 : g < 6000 ? 60 : 80);
 const TIERS = [[300, 'Tes premiers revenus', 'Un excellent palier pour valider la méthode.'], [1000, 'Un vrai complément', 'De quoi payer tes abonnements et tes sorties.'], [2000, 'Un revenu d’appoint solide', 'Le loyer d’un petit appartement, couvert par tes vidéos.'], [4000, 'Un salaire à temps plein', 'Tes vidéos deviennent ton revenu principal.'], [7000, 'Mieux qu’un salaire', 'Un niveau que peu de gens atteignent en quelques mois.'], [10000, 'Très ambitieux', 'Il faudra travailler avec beaucoup de marques et publier presque tous les jours.'], [20000, 'Une vraie entreprise', 'À ce niveau, tu fais tourner plusieurs marques en parallèle, avec un gros volume de vidéos.'], [30000, 'Un objectif d’entrepreneur', 'Très ambitieux : il demande un rythme soutenu, beaucoup de marques et de la régularité.'], [Infinity, '30 000 € et plus', 'Le plafond de l’échelle. Atteignable seulement avec un énorme volume et un vrai réseau de marques.']];
 const PER_BRAND = 4;
 const HOURS_PER_VIDEO = 1.5;
+const Hl = ({ s, g }) => {
+  const i = g ? s.indexOf(g) : -1;
+  if (i < 0) return s;
+  return <>{s.slice(0, i)}<span className="fg">{g}</span>{s.slice(i + g.length)}</>;
+};
 const fmt = n => n.toLocaleString('fr-FR');
 
 const SCREENS = [
-  { t: 'single', id: 'dream', k: 'Ce qui te fait avancer', q: 'Quel est ton rêve ultime ?', custom: true,
+  { t: 'single', id: 'dream', g: 'rêve ultime', k: 'Ce qui te fait avancer', q: 'Quel est ton rêve ultime ?', custom: true,
     opts: [['1000', 'Faire mes premiers 1 000 €'], ['libre', 'Être libre financièrement'], ['parents', 'Mettre mes parents à la retraite'], ['travail', 'Quitter mon travail'], ['etudes', 'Arrêter les études']] },
-  { t: 'info', id: 'proof', k: 'Pour démarrer', title: 'Un simple téléphone suffit pour commencer.',
+  { t: 'info', id: 'proof', g: 'simple téléphone', k: 'Pour démarrer', title: 'Un simple téléphone suffit pour commencer.',
     body: 'Beaucoup de créateurs démarrent sans audience et sans matériel. Tu filmes une fois, l’outil monte les variantes, et tu les proposes aux marques.', btn: 'Continuer' },
-  { t: 'single', id: 'exp', k: 'Ton parcours', q: 'Depuis combien de temps tu crées du contenu ?',
+  { t: 'single', id: 'exp', g: 'crées du contenu', k: 'Ton parcours', q: 'Depuis combien de temps tu crées du contenu ?',
     opts: [['jamais', 'Je n’en ai jamais fait', 'Tu démarres au meilleur moment. La plupart des créateurs qui avancent ont commencé exactement comme toi.'],
       ['moins1', 'Depuis moins d’un an', 'Tu as déjà fait le plus dur : te lancer devant la caméra. On s’occupe du reste.'],
       ['1a3', 'Entre 1 et 3 ans', 'Tu connais déjà les codes. Il te reste à les transformer en accords avec des marques.'],
       ['3plus', 'Plus de 3 ans', 'Tu peux aller vite : ta liste de marques t’attend dès la création de ton compte.']] },
-  { t: 'single', id: 'audience', k: 'Ton audience', q: 'Tu as déjà une audience sur les réseaux ?',
+  { t: 'single', id: 'audience', g: 'audience', k: 'Ton audience', q: 'Tu as déjà une audience sur les réseaux ?',
     opts: [['aucune', 'Pas encore, je pars de zéro', 'Aucun souci : beaucoup de marques paient pour la qualité de la vidéo, pas pour le nombre d’abonnés.'],
       ['petite', 'Moins de 1 000 abonnés', 'C’est un bon début : les marques cherchent aussi de petits comptes, plus proches de leur public.'],
       ['moyenne', 'Entre 1 000 et 10 000 abonnés', 'Ton audience est un vrai atout pour négocier un meilleur tarif.'],
       ['grande', 'Plus de 10 000 abonnés', 'Tu peux viser des marques plus grandes et des tarifs plus élevés dès le départ.']] },
-  { t: 'info', id: 'explain', k: 'En trente secondes', title: 'Concrètement, comment tu es payé ?',
+  { t: 'info', id: 'explain', g: 'payé', k: 'En trente secondes', title: 'Concrètement, comment tu es payé ?',
     body: 'Un service en ligne (SaaS), c’est un logiciel qu’on utilise par abonnement : Shopify, HubSpot… Ces entreprises paient des créateurs pour le montrer en vidéo. Les marques e-commerce (beauté, mode, déco) font pareil avec leurs produits. Tu tournes une fois, l’outil monte plusieurs variantes.',
     point: ['1', 'Le revenu se répète', 'Une vidéo tous les deux jours à 30 €, ça fait environ 450 € par mois. À une vidéo par jour, 900 €.'], btn: 'Compris' },
-  { t: 'single', id: 'face', k: 'Face caméra', q: 'Filmer ton visage, tu en penses quoi ?',
+  { t: 'single', id: 'face', g: 'ton visage', k: 'Face caméra', q: 'Filmer ton visage, tu en penses quoi ?',
     opts: [['ok', 'Ça ne me dérange pas', 'Parfait : c’est ce que les marques préfèrent, et tu gagneras vite en aisance.'],
       ['filtres', 'Je suis un peu gêné(e)', 'Pas de souci : tu peux utiliser des filtres, un fond flou ou des retouches directement dans le studio.'],
       ['ia', 'Je préfère ne pas montrer mon visage', 'Tu peux utiliser un visage généré par IA, intégré à l’app. Tu indiques simplement à la marque que le visage est généré.']] },
-  { t: 'steps', id: 'shoot', k: 'Ton tournage', title: 'Voilà comment tu tournes,', dim: 'étape par étape.', btn: 'Suivant', items: [
+  { t: 'steps', id: 'shoot', g: 'tu tournes', k: 'Ton tournage', title: 'Voilà comment tu tournes,', dim: 'étape par étape.', btn: 'Suivant', items: [
     ['Tu choisis une marque', 'Le Studio te donne le texte à dire, découpé en morceaux courts : accroche, contenu, offre, conclusion.'],
     ['Tu te filmes une seule fois', 'Avec ton téléphone et le prompteur. Tu peux recommencer un morceau sans tout refaire.'],
     ['L’outil assemble les variantes', 'Il combine tes morceaux et te prépare plusieurs vidéos différentes, sans que tu montes rien.'],
     ['Tu envoies et tu publies', 'Tu proposes tes vidéos à la marque, puis tu les publies sur TikTok, Instagram ou Snapchat.'],
   ] },
-  { t: 'info', id: 'almost', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
-  { t: 'single', id: 'block', k: 'Ce qui bloque', q: 'Qu’est-ce qui t’empêche d’atteindre ce rêve ?', custom: true,
+  { t: 'info', id: 'almost', g: 'mieux comprendre ton projet', k: 'On y est presque', title: 'Pour finaliser ton plan, aide-moi à mieux comprendre ton projet avec quelques questions courtes.', btn: 'Continuer' },
+  { t: 'single', id: 'block', g: 'ce rêve', k: 'Ce qui bloque', q: 'Qu’est-ce qui t’empêche d’atteindre ce rêve ?', custom: true,
     opts: [['methode', 'Le manque de méthode', 'C’est précisément ce qu’on est là pour te donner. Une méthode s’apprend en quelques jours, la motivation, elle, ne s’achète pas.'],
       ['concentration', 'J’ai du mal à me concentrer', 'Un tournage court et préparé, avec un prompteur, demande bien moins de concentration qu’un long montage.'],
       ['essaie', 'J’essaie, mais je n’y arrive pas', 'Souvent, ce n’est pas un problème de motivation mais de cible : on te montre à qui écrire en premier.'],
       ['debut', 'Je commence tout juste', 'Parfait : on part de zéro avec toi, étape par étape.']] },
-  { t: 'likert', id: 'grit', k: 'Ton tempérament', q: 'Je suis du genre à persévérer même quand c’est dur.' },
-  { t: 'single', id: 'hours', k: 'Ton carburant', q: 'Tu peux y consacrer combien d’heures par semaine ?',
+  { t: 'likert', id: 'grit', g: 'persévérer', k: 'Ton tempérament', q: 'Je suis du genre à persévérer même quand c’est dur.' },
+  { t: 'single', id: 'hours', g: 'heures par semaine', k: 'Ton carburant', q: 'Tu peux y consacrer combien d’heures par semaine ?',
     opts: [[3, 'Moins de 5 h', 'Une seule séance de tournage bien préparée suffit pour plusieurs vidéos.'],
       [10, '5 à 15 h', 'Parfait : tu tournes une fois et l’outil assemble les variantes. C’est largement assez pour travailler avec plusieurs marques.'],
       [20, 'Plus de 15 h', 'Tu peux travailler avec plusieurs marques en parallèle.']] },
-  { t: 'themes', id: 'themes', k: 'Ta spécialité', q: 'Quels univers te parlent ?' },
-  { t: 'single', id: 'gear', k: 'Ton matériel', q: 'Avec quoi vas-tu filmer ?',
+  { t: 'themes', id: 'themes', g: 'univers', k: 'Ta spécialité', q: 'Quels univers te parlent ?' },
+  { t: 'single', id: 'gear', g: 'filmer', k: 'Ton matériel', q: 'Avec quoi vas-tu filmer ?',
     opts: [['telephone', 'Mon téléphone seulement', 'Un téléphone suffit : tu peux filmer directement depuis le Studio, avec le prompteur.'],
       ['materiel', 'Un téléphone, un micro et un éclairage', 'Tu auras une image plus propre, mais ça ne change pas ton plan de départ.']] },
-  { t: 'steps', id: 'aim', k: 'Ton parcours', title: 'Du premier message', dim: 'à ton premier accord.', btn: 'Continuer', items: [
+  { t: 'steps', id: 'aim', gd: 'premier accord', k: 'Ton parcours', title: 'Du premier message', dim: 'à ton premier accord.', btn: 'Continuer', items: [
     ['Tu contactes tes premières marques', 'Un message prêt à copier, adapté à chaque marque de ta liste.'],
     ['Elles te répondent', 'Tu suis les réponses dans ton tableau de bord et tu relances au bon moment.'],
     ['Vous vous mettez d’accord', 'Tu fixes avec la marque ce qu’elle te paie et ce qu’elle attend de toi.'],
     ['Tu livres et tu suis tes revenus', 'Tu envoies la vidéo, puis tu vois dans l’app ce que chaque marque t’a payé.'],
   ] },
-  { t: 'goal', id: 'goal', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois dans 3 mois ?' },
-  { t: 'variants', id: 'variants', k: 'Un seul tournage', title: 'Ça paraît beaucoup ? Pas tant que ça.' },
-  { t: 'compare', id: 'compare', k: 'Avant, après', title: 'Ce qui change dans ta façon de faire.' },
+  { t: 'goal', id: 'goal', g: 'gagner par mois', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois dans 3 mois ?' },
+  { t: 'variants', id: 'variants', g: 'Pas tant que ça.', k: 'Un seul tournage', title: 'Ça paraît beaucoup ? Pas tant que ça.' },
+  { t: 'compare', id: 'compare', g: 'ta façon de faire', k: 'Avant, après', title: 'Ce qui change dans ta façon de faire.' },
   { t: 'calc', id: 'calc', k: 'Calcul en cours' },
   { t: 'plan', id: 'plan', k: 'Ton plan' },
   { t: 'account', id: 'account', k: 'Dernière étape' },
-  { t: 'steps', id: 'how', k: 'Ce qu’on fait maintenant', title: 'voilà comment on t’amène', dim: 'à tes premiers accords.', name: true, earn: true, btn: 'Continuer', items: [
+  { t: 'steps', id: 'how', gd: 'premiers accords', k: 'Ce qu’on fait maintenant', title: 'voilà comment on t’amène', dim: 'à tes premiers accords.', name: true, earn: true, btn: 'Continuer', items: [
     ['On classe les marques pour toi', 'Une banque triée par besoin de contenu, selon tes univers et ton audience.'],
     ['On t’aide à tourner', 'Le Studio, le prompteur et les variantes automatiques, sans montage.'],
     ['On t’aide à contacter les marques', 'Messages prêts à envoyer et suivi de chaque échange.'],
   ] },
-  { t: 'method', id: 'method', k: 'Ce qui te sépare de tout ça', title: 'La seule chose qui te retient, c’est une méthode claire et une structure à appliquer.', body: 'Pas plus de motivation, de temps ou de talent. Une méthode.', btn: 'Voir les formules' },
+  { t: 'method', id: 'method', g: 'méthode claire', k: 'Ce qui te sépare de tout ça', title: 'La seule chose qui te retient, c’est une méthode claire et une structure à appliquer.', body: 'Pas plus de motivation, de temps ou de talent. Une méthode.', btn: 'Voir les formules' },
   { t: 'promise', id: 'promise', k: 'On a une promesse à te faire' },
   { t: 'pricing', id: 'pricing', k: 'Ton offre' },
 ];
@@ -96,6 +101,7 @@ const Opt = ({ on, onClick, children, small, icon }) => (
 );
 
 export default function Onboarding() {
+  useEffect(() => { preloadWhop(); }, []);
   const router = useRouter();
   const [all] = useBrands();
   const [, setMine] = useStore('myThemes', null);
@@ -205,7 +211,7 @@ export default function Onboarding() {
           {S.t === 'single' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.q}</h1>
+              <h1><Hl s={S.q} g={S.g} /></h1>
               <div className="fopts">
                 {S.opts.map(([v, l]) => <Opt key={v} on={a[S.id] === v} onClick={() => set(S.id, v)}>{l}</Opt>)}
                 {S.custom && (
@@ -222,7 +228,7 @@ export default function Onboarding() {
           {S.t === 'info' && S.id === 'explain' && (
             <section className="fexplain">
               <p className="fk">{S.k}</p>
-              <h1>{S.title}</h1>
+              <h1><Hl s={S.title} g={S.g} /></h1>
               <p className="flead">Des entreprises paient des créateurs pour présenter leur produit dans une courte vidéo face caméra.</p>
               <ul className="fwho">
                 <li><span>💻</span><p><b>Services en ligne (SaaS)</b> Des logiciels par abonnement, comme Shopify ou HubSpot.</p></li>
@@ -243,7 +249,7 @@ export default function Onboarding() {
           {S.t === 'info' && S.id !== 'explain' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.title}</h1>
+              <h1><Hl s={S.title} g={S.g} /></h1>
               {S.body && <p className="fsub big">{S.body}</p>}
               {S.id === 'proof' && (
                 <div className="fpath">
@@ -259,7 +265,7 @@ export default function Onboarding() {
           {S.t === 'compare' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.title}</h1>
+              <h1><Hl s={S.title} g={S.g} /></h1>
               <div className="fcmp">
                 <div className="fcmp-c bad">
                   <b className="fcmp-t">Avant</b>
@@ -276,7 +282,7 @@ export default function Onboarding() {
           {S.t === 'steps' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.name ? (first.trim() ? first.trim().charAt(0).toUpperCase() + first.trim().slice(1) + ', ' + S.title : S.title.charAt(0).toUpperCase() + S.title.slice(1)) : S.title} <span className="fdim">{S.dim}</span></h1>
+              <h1><Hl s={S.name ? (first.trim() ? first.trim().charAt(0).toUpperCase() + first.trim().slice(1) + ', ' + S.title : S.title.charAt(0).toUpperCase() + S.title.slice(1)) : S.title} g={S.g} /> <span className="fdim"><Hl s={S.dim} g={S.gd} /></span></h1>
               <div className="fhow">
                 {S.items.map(([h, d], i) => <div className="fhow-i" key={h} style={{ animationDelay: i * 120 + 'ms' }}><span>{String(i + 1).padStart(2, '0')}</span><div><b>{h}</b><p>{d}</p></div></div>)}
                 {S.earn && (
@@ -292,7 +298,7 @@ export default function Onboarding() {
           {S.t === 'method' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.title}</h1>
+              <h1><Hl s={S.title} g={S.g} /></h1>
               <p className="fsub big">{S.body}</p>
               <div className="fnav" style={{ justifyContent: 'flex-start' }}><button type="button" className="fnext" onClick={next}>{S.btn} →</button></div>
             </section>
@@ -301,7 +307,7 @@ export default function Onboarding() {
           {S.t === 'variants' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.title}</h1>
+              <h1><Hl s={S.title} g={S.g} /></h1>
               <p className="fsub big">Pour publier {rhythm[1]}, tu ne tournes pas chaque vidéo : tu filmes des morceaux, et l’outil les assemble tout seul.</p>
               <div className="fvar">
                 {[['4', 'accroches'], ['3', 'contenus'], ['2', 'offres'], ['2', 'conclusions']].map(([n, l], i) => (
@@ -317,7 +323,7 @@ export default function Onboarding() {
           {S.t === 'likert' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.q}</h1>
+              <h1><Hl s={S.q} g={S.g} /></h1>
               <div className="fopts">{LIKERT.map((l, i) => <Opt key={l} on={a[S.id] === i} onClick={() => { set(S.id, i); setTimeout(next, 220); }}>{l}</Opt>)}</div>
             </section>
           )}
@@ -325,7 +331,7 @@ export default function Onboarding() {
           {S.t === 'themes' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.q}</h1>
+              <h1><Hl s={S.q} g={S.g} /></h1>
               <p className="fsub">Choisis-en un ou plusieurs : on te montre d’abord les marques correspondantes. Tu pourras changer plus tard.</p>
               <div className="fopts two">
                 {THEMES.map(t => <Opt small key={t} icon={EMOJI[t] || '✨'} on={a.themes.includes(t)} onClick={() => toggleTheme(t)}>{t}</Opt>)}
@@ -338,7 +344,7 @@ export default function Onboarding() {
           {S.t === 'goal' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>{S.q}</h1>
+              <h1><Hl s={S.q} g={S.g} /></h1>
               <div className="fcard fgoal">
                 <div className="fgoal-top">
                   <div className="fmoney">{goalLabel}</div>
@@ -359,7 +365,7 @@ export default function Onboarding() {
           {S.t === 'calc' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>On assemble ta projection.</h1>
+              <h1><Hl s="On assemble ta projection." g="ta projection" /></h1>
               <p className="fsub">Encore deux questions pendant que ça tourne.</p>
               <div className="fcard fcalc">
                 <div className="fpct">{pct}<span>%</span></div>
@@ -381,7 +387,7 @@ export default function Onboarding() {
           {S.t === 'plan' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>Ton plan est prêt.</h1>
+              <h1><Hl s="Ton plan est prêt." g="prêt" /></h1>
               <div className="fcard fhero">
                 <div className="fmoney big">{goalLabel}</div>
                 <p className="ftier c"><b>{tier[1]}</b></p>
@@ -410,7 +416,7 @@ export default function Onboarding() {
           {S.t === 'account' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1>Crée ton compte pour garder ton plan</h1>
+              <h1><Hl s="Crée ton compte pour garder ton plan" g="garder ton plan" /></h1>
               <div className="fcard fform">
                 <label>Ton prénom<input value={first} onChange={e => setFirst(e.target.value)} autoComplete="given-name" /></label>
                 <label>Ton email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
@@ -424,9 +430,9 @@ export default function Onboarding() {
 
           {S.t === 'promise' && (
             <section className="fpromise">
-              <p className="fk">{S.k}</p>
+              <p className="fpk"><Hl s={S.k} g="promesse" /></p>
               <div className="f48giant">48 h</div>
-              <h1>pour te faire rembourser.</h1>
+              <h1><Hl s="pour te faire rembourser." g="rembourser" /></h1>
               <p className="fsub big">Si l’outil ne te convient pas, tu es remboursé intégralement, sans avoir à te justifier.</p>
               <div className="fnav" style={{ justifyContent: 'flex-start' }}><button type="button" className="fnext" onClick={next}>J’ai compris →</button></div>
             </section>
@@ -438,7 +444,7 @@ export default function Onboarding() {
                 <span className="f48">48 h</span>
                 <div><b>Pas satisfait ? On te rembourse intégralement.</b><span className="ftag">Garantie 48 h</span><p>Tu peux te faire rembourser dans les 48 heures qui suivent ton paiement, sans justification. <Link href="/remboursement">Voir les conditions</Link></p></div>
               </div>
-              <h1>Choisis ton plan.</h1>
+              <h1><Hl s="Choisis ton plan." g="ton plan" /></h1>
               <div className="fplans">
                 {PLANS.map(p => (
                   <button type="button" key={p.id} className={'fplan' + (planId === p.id ? ' on' : '')} onClick={() => setPlanId(p.id)}>
@@ -452,8 +458,12 @@ export default function Onboarding() {
               <ul className="fperks">{PLAN_PERKS.map(x => <li key={x}>✓ {x}</li>)}</ul>
               <button type="button" className="fnext full" onClick={() => setPay(true)}>Continuer</button>
 
-              <h2 className="fh2">Questions fréquentes</h2>
-              <div className="ffaq">{DICT.fr.faq.filter((_, i) => i !== 3).map(([q, an]) => <details key={q}><summary>{q}</summary><p>{an}</p></details>)}</div>
+              <div className="ffaq2">
+                <span className="faq-k">FAQ</span>
+                <h2>{DICT.fr.faqT}</h2>
+                <p className="ffaq2-sub">{DICT.fr.faqSub}</p>
+                <div className="ffaq2-list">{DICT.fr.faq.filter((_, i) => i !== 3).map(([q, an], i) => <details key={q}><summary><em>{i + 1}</em>{q}</summary><p>{an}</p></details>)}</div>
+              </div>
 
               {TESTIMONIALS.length > 0 && (
                 <>

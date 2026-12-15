@@ -386,3 +386,8 @@ main > section, .lp-sections > section { position: relative; }
 @media (max-width: 520px) { .logo svg { height: 26px; width: auto; } }
 
 .refs-img { display: inline-block; height: 30px; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; }
+
+.refs-pub { max-width: 640px; margin: 48px auto 0; padding-top: 30px; border-top: 1px solid var(--border); gap: 14px 12px; }
+.refs-pub > span:first-child { flex-basis: 100%; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8a91a8; margin-bottom: 2px; }
+.refs-pub .refs-item.sm { padding: 9px 18px 9px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: #4a5272; font-size: 15px; }
+.refs-pub .refs-item.sm svg { width: 20px; height: 20px; }
