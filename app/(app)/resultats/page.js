@@ -8,6 +8,8 @@ const eur = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR',
 
 export default function Resultats() {
   const [list, setList] = useStore('contracts', SAMPLE_CONTRACTS);
+  const [showNew, setShowNew] = useState(false);
+  const [editId, setEditId] = useState(null);
   const [nf, setNf] = useState({ brand: BRANDS[0].name, model: 'video', amount: 30 });
   const contracts = list.map(c => ({ ...c, ...stats(c.brand), gained: earned(c) }));
   const upd = (id, patch) => setList(l => l.map(c => (c.id === id ? { ...c, ...patch } : c)));
@@ -36,31 +38,57 @@ export default function Resultats() {
         <div className="stat"><b>{VIDEOS.length}</b>Vidéos publiées</div>
       </div>
 
-      <div className="card">
-        <h2>Contrats et revenus</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Entre ici les conditions de chaque contrat : les revenus se calculent tout seuls à partir des vues, vidéos et ventes suivies. Les montants reçus se saisissent à la main.</p>
-        <div className="scroll"><table>
-          <thead><tr><th>Marque</th><th>Conditions</th><th>Vidéos</th><th>Vues</th><th>Ventes</th><th>Généré</th><th>Reçu (€)</th><th>Reste</th><th></th></tr></thead>
-          <tbody>{contracts.map(c => (
-            <tr key={c.id}>
-              <td><b>{c.brand}</b></td>
-              <td style={{ minWidth: 250 }}><div style={{ display: 'flex', gap: 6 }}>
-                <input type="number" style={{ width: 80 }} value={c.amount} onChange={e => upd(c.id, { amount: +e.target.value })} />
-                <select value={c.model} onChange={e => upd(c.id, { model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-              </div></td>
-              <td>{c.videos}</td><td>{fmt(c.views)}</td><td>{c.signups}</td>
-              <td><b>{c.videos ? eur(c.gained) : '—'}</b></td>
-              <td><input type="number" style={{ width: 90 }} value={c.paid} onChange={e => upd(c.id, { paid: +e.target.value })} /></td>
-              <td>{c.videos ? eur(Math.max(0, c.gained - c.paid)) : <span className="muted">en attente</span>}</td>
-              <td><button className="btn sm ghost" onClick={() => del(c.id)}>Suppr.</button></td>
-            </tr>))}</tbody>
-        </table></div>
-        <div className="row" style={{ marginTop: 14 }}>
-          <div><label>Marque</label><input list="brands" value={nf.brand} onChange={e => setNf({ ...nf, brand: e.target.value })} /><datalist id="brands">{BRANDS.map(b => <option key={b.id} value={b.name} />)}</datalist></div>
-          <div><label>Conditions</label><select value={nf.model} onChange={e => setNf({ ...nf, model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-          <div style={{ flex: '0 0 110px' }}><label>Montant</label><input type="number" value={nf.amount} onChange={e => setNf({ ...nf, amount: e.target.value })} /></div>
-          <div className="fit"><button className="btn" disabled={!nf.brand.trim()} onClick={addContract}>+ Ajouter un contrat</button></div>
+      <div className="ct-head">
+        <div><h2 style={{ margin: 0 }}>Contrats</h2><p className="muted" style={{ margin: '4px 0 0' }}>Les revenus se calculent tout seuls à partir des vues, vidéos et ventes suivies. Tu saisis seulement ce que tu as déjà reçu.</p></div>
+        <button className="btn" onClick={() => setShowNew(v => !v)}>{showNew ? 'Fermer' : '+ Nouveau contrat'}</button>
+      </div>
+      {showNew && (
+        <div className="card ct-new">
+          <div className="row">
+            <div><label>Marque</label><input list="brands" value={nf.brand} onChange={e => setNf({ ...nf, brand: e.target.value })} /><datalist id="brands">{BRANDS.map(b => <option key={b.id} value={b.name} />)}</datalist></div>
+            <div><label>Conditions</label><select value={nf.model} onChange={e => setNf({ ...nf, model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+            <div style={{ flex: '0 0 110px' }}><label>Montant (€)</label><input type="number" value={nf.amount} onChange={e => setNf({ ...nf, amount: e.target.value })} /></div>
+            <div className="fit"><button className="btn" disabled={!nf.brand.trim()} onClick={() => { addContract(); setShowNew(false); }}>Créer le contrat</button></div>
+          </div>
         </div>
+      )}
+      <div className="ct-grid">
+        {contracts.map(c => {
+          const rest = Math.max(0, c.gained - c.paid);
+          const pct = c.gained > 0 ? Math.min(100, Math.round((c.paid / c.gained) * 100)) : 0;
+          const state = !c.videos ? ['wait', 'En attente de vidéo'] : rest === 0 ? ['ok', 'Soldé'] : ['due', 'À recevoir'];
+          const editing = editId === c.id;
+          return (
+            <article className="ct" key={c.id}>
+              <header>
+                <i className="bx-av">{c.brand[0]}</i>
+                <div><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></div>
+                <span className={'ct-st ' + state[0]}>{state[1]}</span>
+              </header>
+              <div className="ct-big"><span>Généré</span><b>{c.videos ? eur(c.gained) : '—'}</b></div>
+              <div className="ct-bar"><i style={{ width: pct + '%' }} /></div>
+              <div className="ct-line"><span>Reçu <b>{eur(c.paid)}</b></span><span>Reste <b>{c.videos ? eur(rest) : '—'}</b></span></div>
+              <div className="ct-mini">
+                <div><b>{c.videos}</b><small>Vidéos</small></div>
+                <div><b>{fmt(c.views)}</b><small>Vues</small></div>
+                <div><b>{c.signups}</b><small>Ventes</small></div>
+              </div>
+              {editing && (
+                <div className="ct-edit">
+                  <div><label>Conditions</label><div style={{ display: 'flex', gap: 6 }}>
+                    <input type="number" style={{ width: 84 }} value={c.amount} onChange={e => upd(c.id, { amount: +e.target.value })} />
+                    <select value={c.model} onChange={e => upd(c.id, { model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                  </div></div>
+                  <div><label>Déjà reçu (€)</label><input type="number" value={c.paid} onChange={e => upd(c.id, { paid: +e.target.value })} /></div>
+                </div>
+              )}
+              <footer>
+                <button className="btn sm ghost" onClick={() => setEditId(editing ? null : c.id)}>{editing ? 'Terminé' : 'Modifier'}</button>
+                <button className="ct-del" onClick={() => del(c.id)}>Supprimer</button>
+              </footer>
+            </article>);
+        })}
+        {!contracts.length && <div className="card muted">Aucun contrat pour le moment. Crée-le dès qu’une marque est d’accord.</div>}
       </div>
 
       <div className="grid2">

@@ -6,7 +6,7 @@ import { useStore } from '@/lib/useStore';
 import BrandPanel from '@/components/BrandPanel';
 
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const LABELS = { new: 'À contacter', contacted: 'Envoyé', followup: 'Relancée', replied: 'A répondu', test: 'Vidéo test', client: 'Contrat', archived: 'Archivée' };
+const LABELS = { new: 'Nouvelle', todo: 'À contacter', contacted: 'Envoyé', followup: 'Relancée', replied: 'A répondu', test: 'Vidéo test', client: 'Contrat', archived: 'Archivée' };
 const SORTS = { score: 'Potentiel', name: 'Nom (A-Z)', theme: 'Univers' };
 
 function Star({ on, onClick }) {
@@ -59,17 +59,25 @@ export default function Marques() {
     fresh: base.filter(b => st(b.id) === 'new').length,
   };
   const list = useMemo(() => base
-    .filter(b => tab === 'all' || (tab === 'mine' && focus.includes(b.theme)) || (tab === 'saved' && saved.includes(b.id)) || (tab === 'fresh' && st(b.id) === 'new'))
+    .filter(b => tab === 'all' || (tab === 'mine' && focus.includes(b.theme)) || (tab === 'saved' && saved.includes(b.id)) || (tab === 'fresh' && (st(b.id) === 'new' || st(b.id) === 'todo')))
     .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : sort === 'theme' ? (a.theme || '').localeCompare(b.theme || '') || b.score - a.score : b.score - a.score)),
   [base, tab, sort, saved, status, mine]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = id => { const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); setSel(n); };
-  const selectable = list.filter(b => st(b.id) === 'new' && b.email);
+  const isOpen = id => st(id) === 'new' || st(id) === 'todo';
+  const selectable = list.filter(b => isOpen(b.id) && b.email);
   const allOn = selectable.length > 0 && selectable.every(b => sel.has(b.id));
   const send = () => {
-    const ids = [...sel].filter(id => st(id) === 'new');
+    const ids = [...sel].filter(isOpen);
     setStatus(s => ({ ...s, ...Object.fromEntries(ids.map(id => [id, 'contacted'])) }));
     setMsg(`${ids.length} email${ids.length > 1 ? 's' : ''} envoyé${ids.length > 1 ? 's' : ''}. Retrouve-les dans l’onglet Suivi.`);
+    setSel(new Set());
+  };
+  const toSuivi = ids => {
+    const n = ids.filter(id => st(id) === 'new');
+    if (!n.length) return;
+    setStatus(s => ({ ...s, ...Object.fromEntries(n.map(id => [id, 'todo'])) }));
+    setMsg(n.length === 1 ? 'Marque ajoutée au Suivi, statut « À contacter ».' : n.length + ' marques ajoutées au Suivi, statut « À contacter ».');
     setSel(new Set());
   };
   const create = () => {
@@ -140,11 +148,11 @@ export default function Marques() {
               <th style={{ width: 40 }} />
               <th>Marque</th><th>Univers</th><th>Type</th>
               <th title="Estimation à partir de l’activité récente de la marque">Potentiel</th>
-              <th>Contact</th><th>Statut</th>
+              <th>Contact</th><th>Statut</th><th />
             </tr></thead>
             <tbody>{list.map(b => (
               <tr key={b.id} className={seen.includes(b.id) ? 'seen' : ''}>
-                <td><input type="checkbox" disabled={st(b.id) !== 'new' || !b.email} checked={sel.has(b.id)} onChange={() => toggle(b.id)} aria-label={`Sélectionner ${b.name}`} /></td>
+                <td><input type="checkbox" disabled={!isOpen(b.id) || !b.email} checked={sel.has(b.id)} onChange={() => toggle(b.id)} aria-label={`Sélectionner ${b.name}`} /></td>
                 <td><Star on={saved.includes(b.id)} onClick={() => toggleSave(b.id)} /></td>
                 <td>
                   <button className="bx-name" onClick={() => open(b.id)}><i className="bx-av">{b.name[0]}</i><span><b>{b.name}</b><small>{b.handle}</small></span></button>
@@ -154,6 +162,7 @@ export default function Marques() {
                 <td style={{ minWidth: 120 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><div className="bar" style={{ flex: 1 }}><i style={{ width: b.score + '%' }} /></div><b>{b.score}</b></div></td>
                 <td className={b.email ? 'okc' : 'muted'}>{b.email ? 'Email trouvé' : 'Réseaux seulement'}</td>
                 <td><span className={'bx-st s-' + st(b.id)}>{LABELS[st(b.id)]}</span>{(chan[b.id] || []).length > 0 && <small className="bx-ch">{chan[b.id].join(' + ')}</small>}</td>
+                <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{st(b.id) === 'new' ? <button className="btn sm ghost" onClick={() => toSuivi([b.id])}>+ Suivi</button> : st(b.id) === 'todo' ? <small className="muted">✓ Dans le suivi</small> : null}</td>
               </tr>))}</tbody>
           </table></div>
           {q.trim() && !all.some(b => norm(b.name) === norm(q)) && (
@@ -166,6 +175,7 @@ export default function Marques() {
         <div className="bx-act" role="region" aria-label="Actions sur la sélection">
           <span><b>{sel.size}</b> marque{sel.size > 1 ? 's' : ''} sélectionnée{sel.size > 1 ? 's' : ''}</span>
           <button className="btn ghost sm" onClick={() => setSel(new Set())}>Annuler</button>
+          <button className="btn ghost sm" onClick={() => toSuivi([...sel])}>Ajouter au Suivi</button>
           <button className="btn" onClick={send}>Contacter la sélection</button>
         </div>
       )}

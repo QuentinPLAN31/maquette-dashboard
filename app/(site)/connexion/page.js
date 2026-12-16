@@ -31,11 +31,19 @@ export default function Connexion() {
     if (error) setErr(authError(error)); else setInfo('Si un compte existe avec cet email, tu vas recevoir un lien pour choisir un nouveau mot de passe.');
   };
 
+  const google = async () => {
+    setErr('');
+    const { error } = await supabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/accueil' } });
+    if (error) setErr('La connexion Google n’est pas encore activée. Utilise l’email et le mot de passe.');
+  };
+
   return (
     <main className="auth-wrap">
       <div className="auth-card">
         <h1>{t.lt}</h1>
         <p className="auth-sub">{t.ls}</p>
+        <button type="button" className="btn big full ghost" onClick={google}>Continuer avec Google</button>
+        <div className="auth-or"><span>ou</span></div>
         <form onSubmit={submit}>
           <label>{t.email}<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label>{t.pw}<input type="password" autoComplete="current-password" required value={pw} onChange={e => setPw(e.target.value)} /></label>

@@ -16,7 +16,7 @@ export default function Home() {
   const [profile] = useStore('profile', null);
   const st = id => status[id] || 'new';
   const count = (...k) => all.filter(b => k.includes(st(b.id))).length;
-  const contacted = all.filter(b => st(b.id) !== 'new').length;
+  const contacted = all.filter(b => st(b.id) !== 'new' && st(b.id) !== 'todo').length;
   const replied = count('replied', 'test', 'client');
   const clips = Object.values(filmed).filter(Boolean).length;
   const S = {

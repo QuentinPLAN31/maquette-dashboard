@@ -5,6 +5,7 @@ import { REPLIES, DRAFT, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 
 const STAGES = [
+  ['todo', 'À contacter', 'Marques ajoutées depuis l’onglet Marques, prêtes à être contactées'],
   ['contacted', 'Email envoyé', 'Relance automatique dans 3 jours'],
   ['followup', 'Relancée', 'Relances envoyées, en attente de réponse'],
   ['replied', 'A répondu', 'Réponse reçue : à traiter par toi'],

@@ -41,7 +41,7 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
   const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
 
   const markSent = (net, label) => {
-    setStatus(s => ({ ...s, [brand.id]: s[brand.id] && s[brand.id] !== 'new' ? s[brand.id] : 'contacted' }));
+    setStatus(s => ({ ...s, [brand.id]: s[brand.id] && s[brand.id] !== 'new' && s[brand.id] !== 'todo' ? s[brand.id] : 'contacted' }));
     setChan(c => ({ ...c, [brand.id]: [...new Set([...(c[brand.id] || []), label])] }));
     if (net !== 'email') setLog(l => ({ ...l, [today()]: { ...(l[today()] || {}), [net]: ((l[today()] || {})[net] || 0) + 1 } }));
   };
