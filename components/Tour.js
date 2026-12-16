@@ -1,19 +1,26 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useStore } from '@/lib/useStore';
 
 const KEY = 'mq-tour-done';
-const STEPS = [
-  { sel: '[data-tour="welcome"]', title: 'Bienvenue sur LookPay', text: 'Voici ton espace. On te montre l’essentiel en moins d’une minute.' },
-  { sel: '[data-tour="steps"]', title: 'Tes premiers pas', text: 'Trois étapes pour démarrer : ton profil, tes premières marques, tes premiers clips.' },
-  { sel: '[data-tour="stats"]', title: 'Ton tableau de bord', text: 'Marques contactées, réponses, clips filmés et taux de réponse, en un coup d’œil.' },
-  { sel: '[data-tour="/marques"]', title: 'Marques', text: 'Découvre les marques qui rémunèrent les créateurs et contacte-les en un clic.' },
-  { sel: '[data-tour="/pipeline"]', title: 'Suivi', text: 'Suis chaque échange : contacté, réponse, test, client.' },
-  { sel: '[data-tour="/studio"]', title: 'Studio', text: 'Tu tournes une seule fois, l’outil monte les variantes pour chaque marque.' },
-  { sel: '[data-tour="/resultats"]', title: 'Résultats', text: 'Retrouve tes vues, tes contrats et tes revenus au même endroit.' },
-  { sel: '[data-tour="/collecte"]', title: 'Collecte', text: 'Cherche de nouvelles marques à contacter selon ta spécialité.' },
-  { sel: '[data-tour="/reglages"]', title: 'Réglages', text: 'Ton profil, l’envoi des emails, et le bouton pour revoir ce tutoriel quand tu veux.' },
-];
+const stepsFor = audience => {
+  const has = audience === 'moyenne' || audience === 'grande';
+  const marques = has
+    ? 'On a vu que tu as déjà une audience : reste dans ton domaine et valorise-la dans ton message (ton public, tes chiffres). Contacte d’abord les marques de tes univers, repérées par ★.'
+    : 'On a vu que tu démarres sans grande audience : vise des marques de tes univers (★) et mets ta vidéo en avant, pas tes chiffres. Chaque fiche te dit comment l’approcher.';
+  return [
+    { sel: '[data-tour="welcome"]', title: 'Bienvenue sur LookPay', text: 'Voici ton espace. On te montre l’essentiel en moins d’une minute.' },
+    { sel: '[data-tour="stats"]', title: 'Ton tableau de bord', text: 'Marques contactées, réponses, clips filmés et taux de réponse, en un coup d’œil.' },
+    { sel: '[data-tour="steps"]', title: 'Ton parcours', text: 'Cinq chapitres, étape par étape : poser les bases, trouver des marques, les contacter, tourner, être payé. La prochaine étape est toujours mise en avant.' },
+    { sel: '[data-tour="/marques"]', title: 'Marques : bien choisir', text: marques },
+    { sel: '[data-tour="/marques"]', title: 'Ne contacte pas n’importe qui', text: 'Une marque répond mieux à un créateur qui connaît son univers. Enregistre avec ★ celles qui te parlent vraiment, puis contacte-les une par une depuis leur fiche.' },
+    { sel: '[data-tour="/pipeline"]', title: 'Suivi', text: 'Suis chaque échange : envoyé, réponse, vidéo test, contrat.' },
+    { sel: '[data-tour="/studio"]', title: 'Studio', text: 'Tu tournes une seule fois : l’outil assemble les variantes pour chaque marque.' },
+    { sel: '[data-tour="/resultats"]', title: 'Résultats', text: 'Retrouve tes vues, tes contrats et tes revenus au même endroit.' },
+    { sel: '[data-tour="/reglages"]', title: 'Réglages', text: 'Ton profil, ton modèle de message, et le bouton pour revoir ce tutoriel quand tu veux.' },
+  ];
+};
 
 export default function Tour() {
   const router = useRouter();
@@ -21,19 +28,25 @@ export default function Tour() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState(null);
-  const [steps, setSteps] = useState(STEPS);
+  const [steps, setSteps] = useState([]);
+  const [profile, , pReady] = useStore('profile', null);
+  const audience = profile && profile.audience;
 
   const begin = useCallback(() => {
-    const ok = STEPS.filter(s => { const el = document.querySelector(s.sel); return el && el.getBoundingClientRect().width > 0; });
+    const ok = stepsFor(audience).filter(s => { const el = document.querySelector(s.sel); return el && el.getBoundingClientRect().width > 0; });
     if (!ok.length) return;
     setSteps(ok); setI(0); setOpen(true);
-  }, []);
+  }, [audience]);
 
   useEffect(() => {
+    if (!pReady) return;
     let done = true;
     try { done = localStorage.getItem(KEY) === '1'; } catch (e) {}
-    if (!done && path === '/accueil') { const t = setTimeout(begin, 700); return () => clearTimeout(t); }
-  }, [path, begin]);
+    if (done) return;
+    if (path !== '/accueil') { router.replace('/accueil'); return; }
+    const t = setTimeout(begin, 900);
+    return () => clearTimeout(t);
+  }, [path, begin, pReady, router]);
 
   useEffect(() => {
     const f = () => { if (path !== '/accueil') router.push('/accueil'); setTimeout(begin, path === '/accueil' ? 50 : 900); };

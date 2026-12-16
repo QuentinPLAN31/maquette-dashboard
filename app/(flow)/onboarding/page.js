@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 import { useBrands } from '@/lib/useBrands';
 import { THEMES, GENERAL } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
+import { supabase, authError } from '@/lib/supabase';
+import { JOURNEY } from '@/lib/journey';
 import CheckoutModal, { preloadWhop } from '@/components/CheckoutModal';
 import { Logo } from '@/components/SiteHeader';
 import './flow.css';
@@ -112,6 +114,7 @@ export default function Onboarding() {
   const [custom, setCustom] = useState({ dream: '', block: '' });
   const [none, setNone] = useState(false);
   const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
   const [first, setFirst] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -155,7 +158,8 @@ export default function Onboarding() {
   const brandsNeeded = Math.ceil(videosNeeded / PER_BRAND);
   const perDay = videosNeeded / 30;
   const rD = Math.round(perDay), rI = Math.round(1 / perDay);
-  const rhythm = perDay >= 0.85 ? [rD === 1 ? '1 / jour' : rD + ' / jour', rD === 1 ? 'une vidéo par jour' : rD + ' vidéos par jour'] : ['1 / ' + rI + ' j', 'une vidéo tous les ' + rI + ' jours'];
+  const rhythm = perDay >= 0.85 ? [String(rD), rD === 1 ? 'vidéo par jour' : 'vidéos par jour'] : ['1 / ' + rI + ' j', 'une vidéo tous les ' + rI + ' jours'];
+  const rhythmText = perDay >= 0.85 ? (rD === 1 ? 'une vidéo par jour' : rD + ' vidéos par jour') : 'une vidéo tous les ' + rI + ' jours';
   const tier = TIERS.find(t => goal < t[0]);
   const focus = a.themes.length ? a.themes : GENERAL;
   const suggested = useMemo(() => all.filter(b => focus.includes(b.theme)).sort((x, y) => y.score - x.score).slice(0, 6), [all, a.themes]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -172,11 +176,11 @@ export default function Onboarding() {
   const finish = async () => {
     setBusy(true); setErr('');
     const profile = { first: first.trim(), email: email.trim(), ...a, dreamCustom: custom.dream, blockCustom: custom.block, none };
-    try {
-      const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
-      if (!r.ok) throw new Error('Erreur ' + r.status);
-    } catch (e) { setBusy(false); setErr('L’inscription n’a pas fonctionné. Réessaie dans un instant.'); return; }
-    setMine(a.themes); setProfile(profile); setDone(true);
+    const { data, error } = await supabase().auth.signUp({ email: email.trim(), password: pw, options: { data: { first_name: first.trim() } } });
+    if (error) { setBusy(false); setErr(authError(error)); return; }
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setBusy(false); setErr('Un compte existe déjà avec cet email. Connecte-toi depuis la page de connexion.'); return; }
+    try { await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) }); } catch (e) {}
+    setMine(a.themes); setProfile({ ...profile, name: first.trim() }); setDone(true);
     next();
   };
 
@@ -186,7 +190,7 @@ export default function Onboarding() {
     if (S.t === 'single') return a[S.id] !== undefined && (!isCustom || custom[S.id].trim());
     if (S.t === 'themes') return a.themes.length || none;
     if (S.t === 'calc') return pct >= 100 && a.comfort && a.contact;
-    if (S.t === 'account') return /^\S+@\S+\.\S+$/.test(email) && first.trim();
+    if (S.t === 'account') return /^\S+@\S+\.\S+$/.test(email) && first.trim() && pw.length >= 8;
     return true;
   })();
   const barPct = Math.round(((step + 1) / SCREENS.length) * 100);
@@ -308,7 +312,7 @@ export default function Onboarding() {
             <section>
               <p className="fk">{S.k}</p>
               <h1><Hl s={S.title} g={S.g} /></h1>
-              <p className="fsub big">Pour publier {rhythm[1]}, tu ne tournes pas chaque vidéo : tu filmes des morceaux, et l’outil les assemble tout seul.</p>
+              <p className="fsub big">Pour publier {rhythmText}, tu ne tournes pas chaque vidéo : tu filmes des morceaux, et l’outil les assemble tout seul.</p>
               <div className="fvar">
                 {[['4', 'accroches'], ['3', 'contenus'], ['2', 'offres'], ['2', 'conclusions']].map(([n, l], i) => (
                   <Fragment key={l}><div className={'fvt c' + i}><b>{n}</b><span>{l}</span></div>{i < 3 && <i className="fx">×</i>}</Fragment>
@@ -399,9 +403,9 @@ export default function Onboarding() {
                 </div>
               </div>
               <div className="fcard">
-                <h2>Tes 3 premiers pas</h2>
-                {[['Contacte 3 marques de ta liste', 'Message prêt à copier, un clic pour ouvrir la conversation.'], ['Tourne ton premier clip', 'Dans le Studio, avec le prompteur : un tournage, plusieurs vidéos.'], ['Publie et relance', 'Suis les réponses et les accords dans ton tableau de bord.']].map(([h, p], i) => (
-                  <div className="fstep" key={h}><span className="fnum">{i + 1}</span><div><b>{h}</b><p>{p}</p></div></div>
+                <h2>Ton parcours en 5 chapitres</h2>
+                {JOURNEY.map((ch, i) => (
+                  <div className="fstep" key={ch.id}><span className="fnum">{i + 1}</span><div><b>{ch.title}</b><p>{ch.steps.map(x => x.t).join(' · ')}</p></div></div>
                 ))}
               </div>
               <div className="fcard">
@@ -409,7 +413,7 @@ export default function Onboarding() {
                 <p className="fnote" style={{ marginTop: 0 }}>{a.themes.length ? `Dans tes univers : ${a.themes.join(', ')}.` : 'Thèmes généralistes, plus simples pour débuter.'}</p>
                 <div className="fchips">{suggested.map(b => <span className="fchip" key={b.id}>{b.name}</span>)}</div>
               </div>
-              <p className="fnote">Scénario, pas une promesse : ce qui compte, ce sont les accords que tu conclus avec les marques.</p>
+              <p className="fnote">Ce plan est un scénario, pas une promesse : ce qui compte, ce sont les accords que tu conclus avec les marques.</p>
             </section>
           )}
 
@@ -420,6 +424,7 @@ export default function Onboarding() {
               <div className="fcard fform">
                 <label>Ton prénom<input value={first} onChange={e => setFirst(e.target.value)} autoComplete="given-name" /></label>
                 <label>Ton email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
+                <label>Choisis un mot de passe<input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="new-password" minLength={8} placeholder="8 caractères minimum" /></label>
               </div>
               <div className="fguar">
                 <span className="f48">48 h</span>

@@ -405,3 +405,13 @@ main > section, .lp-sections > section { position: relative; }
 .proof.proof-lt { justify-content: center; color: var(--text); margin: 0 0 22px; }
 .proof.proof-lt .proof-av img, .proof.proof-lt .proof-av b { border-color: #fff; box-shadow: 0 0 0 1px var(--border); color: #fff; }
 .proof.proof-lt .proof-t { max-width: none; opacity: .8; }
+
+.blob.b3 { width: 620px; height: 620px; left: 33%; bottom: -220px; background: linear-gradient(135deg, #6d8bff 0%, #a78bfa 50%, #ff9a7a 100%); opacity: .42; filter: blur(80px); animation: float3 22s ease-in-out infinite alternate; }
+@keyframes float3 { from { transform: translate(-40px, 10px) scale(1); } to { transform: translate(50px, -30px) scale(1.08); } }
+.hero-ph { position: relative; }
+
+@media (prefers-reduced-motion: reduce) { .blob.b3 { animation: none; } }
+
+.testi { overflow: hidden; }
+.testi::before { content: ''; position: absolute; left: 50%; top: 40px; width: 640px; height: 640px; margin-left: -320px; border-radius: 50%; background: linear-gradient(135deg, #6d8bff 0%, #a78bfa 50%, #ff9a7a 100%); opacity: .26; filter: blur(90px); pointer-events: none; z-index: 0; }
+.testi > * { position: relative; z-index: 1; }

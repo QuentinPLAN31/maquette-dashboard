@@ -81,7 +81,6 @@ export default function Landing() {
         <div className="s-in">
           <h2>{t.refsT || DICT.fr.refsT}</h2>
           <div className="marquee"><div className="marquee-track">{[0, 1, 2, 3].map(k => LOGOS.brands.map(l => <span key={k + l.title} className="refs-item" aria-hidden={k > 0}>{l.img ? <span className="refs-img" role="img" aria-label={l.title} style={{ WebkitMaskImage: `url(${l.img})`, maskImage: `url(${l.img})`, width: Math.round(30 * l.ratio) }} /> : <><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</>}</span>))}</div></div>
-          <div className="refs-pub"><span className="pub-l">{t.pubT || DICT.fr.pubT}</span><span className="pub-r">{LOGOS.platforms.map(l => <span key={l.title} className="refs-item sm"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</span>)}</span></div>
         </div>
       </section>
 

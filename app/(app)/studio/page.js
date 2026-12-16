@@ -5,7 +5,6 @@ import { useBrands } from '@/lib/useBrands';
 import ClipVideo from '@/components/ClipVideo';
 import { useStore } from '@/lib/useStore';
 import Prompter from '@/components/Prompter';
-import Example from '@/components/Example';
 
 const STYLES = ['Sous-titres jaunes', 'Sous-titres blancs', 'Zoom lent', 'Musique douce', 'Musique rythmée', 'Cadrage serré'];
 const PARTS = [
@@ -99,10 +98,6 @@ export default function Studio() {
           <p className="muted" style={{ marginTop: 0 }}>Textes adaptés à {brand.name} ({brand.type === 'E-com' ? 'e-commerce' : 'SaaS'}) et à son offre. Environ {minutes} minutes de tournage : ouvre le prompteur, lis le texte face caméra, puis coche « filmé ». Tu peux ajouter autant de clips que tu veux dans chaque partie.</p>
           {PARTS.map(([g, title, file, exLabel, tips]) => (
             <div key={g} className="part">
-              <div>
-                <Example file={file} type={brand.type} label={exLabel} />
-                <div className="muted" style={{ fontSize: 12.5, marginTop: 6, textAlign: 'center' }}>{exLabel} · {brand.type === 'E-com' ? 'e-commerce' : 'SaaS'}</div>
-              </div>
               <div className="clips">
                 <b>{title}</b> <span className="tag">{counts[g]}/{clips(g).length} filmés</span>
                 <ul className="tips">{tips.map(t => <li key={t}>{t}</li>)}</ul>
@@ -136,7 +131,7 @@ export default function Studio() {
           {note && <div className="msg">{note}</div>}
           {total === 0 && <p className="muted">Coche au moins un clip dans chaque partie : les vidéos apparaissent toutes seules.</p>}
           {total > 0 && <>
-            <p className="muted" style={{ marginTop: 0 }}>Chaque vidéo a ses propres sous-titres, sa musique et son cadrage, pour éviter les contenus identiques (simulation).</p>
+            <p className="muted" style={{ marginTop: 0 }}>Chaque vidéo a ses propres sous-titres, sa musique et son cadrage, pour éviter les contenus identiques.</p>
             <div className="variants">{variants.slice(0, shown).map(([h, c, f], n) => (
               <div className="variant" key={h + c + f}>
                 <b>Vidéo {n + 1}</b>
@@ -145,7 +140,7 @@ export default function Studio() {
               </div>))}</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
               {variants.length > shown && <button className="btn sm ghost" onClick={() => setShown(shown + 24)}>Voir plus ({variants.length - shown} autres)</button>}
-              <button className="btn sm" onClick={() => setNote(`Export simulé : ${total} vidéos prêtes à publier.`)}>Tout exporter</button>
+              <button className="btn sm" onClick={() => setNote(`Export lancé : ${total} vidéos prêtes à publier.`)}>Tout exporter</button>
             </div>
           </>}
         </div>

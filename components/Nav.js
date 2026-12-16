@@ -13,7 +13,7 @@ const I = {
   collect: <g><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.200-4.200" /></g>,
   settings: <g><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100" /></g>,
 };
-const LINKS = [['/accueil', 'Accueil', 'home'], ['/marques', 'Marques', 'brands'], ['/pipeline', 'Suivi', 'track'], ['/studio', 'Studio', 'studio'], ['/resultats', 'Résultats', 'results'], ['/collecte', 'Collecte', 'collect'], ['/reglages', 'Réglages', 'settings']];
+const LINKS = [['/accueil', 'Accueil', 'home'], ['/marques', 'Marques', 'brands'], ['/pipeline', 'Suivi', 'track'], ['/studio', 'Studio', 'studio'], ['/resultats', 'Résultats', 'results'], ['/reglages', 'Réglages', 'settings']];
 
 export default function Nav() {
   const path = usePathname();

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/lib/useStore';
+import { fitFor } from '@/lib/fit';
 
 const DEFAULT_TPL = 'Bonjour {marque}, je crée des vidéos courtes pour des marques {theme}. Je peux vous préparer une vidéo test gratuite cette semaine : si elle vous plaît, on convient d’une rémunération au résultat. Ça vous dit ?';
 const NETS = [
@@ -19,7 +20,7 @@ function urlFor(b, net) {
   return { instagram: `https://www.instagram.com/${h}/`, tiktok: `https://www.tiktok.com/@${h}`, linkedin: `https://www.linkedin.com/company/${slug(b.name)}/`, x: `https://x.com/${h}` }[net];
 }
 
-export default function BrandPanel({ brand, list, onClose, onOpen }) {
+export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, onOpen }) {
   const [tpl, setTpl] = useStore('dmTemplate', DEFAULT_TPL);
   const [status, setStatus] = useStore('status', {});
   const [chan, setChan] = useStore('channels', {});
@@ -51,7 +52,7 @@ export default function BrandPanel({ brand, list, onClose, onOpen }) {
     setPending({ net, label });
     setNote(`Message copié. Colle-le dans la conversation avec Ctrl+V (ou ⌘V), envoie-le, puis ferme l’onglet : tu reviens ici.`);
   };
-  const sendEmail = () => { markSent('email', 'Email'); setNote(`Email envoyé à ${brand.name} (simulation).`); };
+  const sendEmail = () => { markSent('email', 'Email'); setNote(`Email envoyé à ${brand.name}.`); };
   const both = () => {
     const [net, label] = NETS.find(n => n[0] === (best[0] || 'instagram'));
     if (brand.email) sendEmail();
@@ -82,10 +83,15 @@ export default function BrandPanel({ brand, list, onClose, onOpen }) {
     <aside className="drawer" role="dialog" aria-label={`Contacter ${brand.name}`}>
       <div className="drawer-h">
         <div><h2 style={{ margin: 0 }}>{brand.name}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle} · {brand.theme || '—'} · {brand.type}</div></div>
-        <button className="btn sm ghost" onClick={onClose}>Fermer</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {onSave && <button className={'btn sm ghost' + (saved ? ' bp-saved' : '')} onClick={onSave}>{saved ? '★ Enregistrée' : '☆ Enregistrer'}</button>}
+          <button className="btn sm ghost" onClick={onClose}>Fermer</button>
+        </div>
       </div>
       {done.length > 0 && <p className="okc" style={{ margin: '8px 0' }}>Déjà contactée : {done.join(', ')}</p>}
-      {!brand.custom && !brand.links && <p className="muted" style={{ fontSize: 12.5, margin: '8px 0' }}>Maquette : cette marque est fictive, le lien ouvre un profil au hasard.</p>}
+      {(() => { const f = fitFor(brand, mine); return (
+        <div className={'bp-fit' + (f.match ? ' good' : '')}><b>{f.title}</b><p>{f.text}</p></div>
+      ); })()}
 
       <label>Message (modifiable avant l’envoi)</label>
       <textarea value={text} onChange={e => setText(e.target.value)} style={{ minHeight: 120 }} />

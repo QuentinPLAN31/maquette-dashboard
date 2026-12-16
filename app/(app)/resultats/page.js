@@ -21,7 +21,7 @@ export default function Resultats() {
   const tv = VIDEOS.reduce((s, v) => s + v.views, 0), tc = VIDEOS.reduce((s, v) => s + v.clicks, 0), ts = VIDEOS.reduce((s, v) => s + v.signups, 0);
   return (
     <>
-      <h1>Résultats <span className="tag">données d’exemple</span></h1>
+      <h1>Résultats</h1>
       <p className="muted">Tout est suivi au même endroit : vues, clics, ventes et revenus de chaque contrat.</p>
       <div className="stats">
         <div className="stat"><b>{eur(gained)}</b>Revenus générés</div>

@@ -67,8 +67,7 @@ export default function Suivi() {
       </div>
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0 }}>Avancement automatique</h2>
-        <button className="btn sm ghost" onClick={simulate}>Simuler 3 jours (maquette)</button>
+        <h2 style={{ margin: 0 }}>Avancement</h2>
       </div>
       <div className="board">
         {STAGES.map(([k, l, hint]) => {
