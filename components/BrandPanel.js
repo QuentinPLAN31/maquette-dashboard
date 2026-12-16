@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/lib/useStore';
 import { fitFor } from '@/lib/fit';
 
-const DEFAULT_TPL = 'Bonjour {marque}, je crée des vidéos courtes pour des marques {theme}. Je peux vous préparer une vidéo test gratuite cette semaine : si elle vous plaît, on convient d’une rémunération au résultat. Ça vous dit ?';
+import { DEFAULT_MSGS } from '@/lib/messages';
+const DEFAULT_TPL = DEFAULT_MSGS.first;
 const NETS = [
   ['instagram', 'Instagram', 30],
   ['tiktok', 'TikTok', 30],
@@ -21,7 +22,8 @@ function urlFor(b, net) {
 }
 
 export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, onOpen }) {
-  const [tpl, setTpl] = useStore('dmTemplate', DEFAULT_TPL);
+  const [tplRaw, setTpl] = useStore('dmTemplate', null);
+  const tpl = tplRaw || DEFAULT_TPL;
   const [status, setStatus] = useStore('status', {});
   const [chan, setChan] = useStore('channels', {});
   const [log, setLog] = useStore('dmLog', {});

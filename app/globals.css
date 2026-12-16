@@ -279,3 +279,17 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .ct footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
 .ct-del { background: none; border: 0; color: #a0a8c2; font: inherit; font-size: 13px; cursor: pointer; } .ct-del:hover { color: #e5484d; }
 .ct header { min-height: 46px; } .ct { justify-content: flex-start; } .ct footer { margin-top: auto; }
+
+/* Suivi : messages et déplacement */
+.col.over { outline: 2px dashed #3d5fff; outline-offset: -4px; background: #f3f6ff; }
+.item.mv { cursor: grab; } .item.mv:active { cursor: grabbing; }
+.mv-sel { margin-top: 8px; padding: 6px 10px !important; font-size: 12.5px; border-radius: 10px !important; background: #fff !important; }
+.msg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.msg-card header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.msg-card header > div { flex: 1; }
+.msg-delay { margin: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.msg-delay input { width: 62px; padding: 6px 8px; }
+.msg-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.msg-actions .chip { font-size: 12.5px; padding: 5px 11px; cursor: pointer; font-family: ui-monospace, monospace; }
+.msg-prev { background: #eef2ff; border: 1px solid #dbe3ff; border-radius: 14px; padding: 12px 14px; }
+.msg-prev small { color: #3d5fff; font-weight: 700; } .msg-prev p { margin: 4px 0 0; font-size: 14px; color: #33406a; }

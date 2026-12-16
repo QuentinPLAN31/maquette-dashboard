@@ -7,7 +7,8 @@ import { supabase, authError } from '@/lib/supabase';
 import { THEMES } from '@/lib/mock';
 import { CONTACT_EMAIL } from '@/lib/config';
 
-const DEFAULT_TPL = 'Bonjour {marque}, je crée des vidéos courtes pour des marques {theme}. Je peux vous préparer une vidéo test gratuite cette semaine : si elle vous plaît, on convient d’une rémunération. Seriez-vous ouverts à en discuter ?';
+import { DEFAULT_MSGS } from '@/lib/messages';
+const DEFAULT_TPL = DEFAULT_MSGS.first;
 const AUD = [['aucune', 'Pas encore d’audience'], ['petite', 'Moins de 1 000 abonnés'], ['moyenne', 'Entre 1 000 et 10 000'], ['grande', 'Plus de 10 000']];
 
 function Toggle({ on, onChange, label, hint }) {
