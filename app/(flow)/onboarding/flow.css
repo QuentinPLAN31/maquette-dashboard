@@ -393,3 +393,10 @@ body:has(.flow-page) { background: #0a0b0f; }
 .fpay-cgv.shake { animation: fshake .5s; border-color: #ff9a7a; }
 @keyframes fshake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 .fpay-fb a[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+.fpay-wrap .fpay-embed.locked { opacity: 1; }
+.fpay-gate { cursor: default; }
+.fpay-cgv { margin: 18px 22px 6px; font-weight: 400; }
+.fpay-cgv span, .fpay-cgv a { font-weight: 400; }
+.fguar b.fg-sent, .fguar.big b { font-size: 16.5px; line-height: 1.4; }
+.fguar p a { font-size: 14px; }

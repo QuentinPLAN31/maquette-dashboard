@@ -423,7 +423,7 @@ export default function Onboarding() {
               </div>
               <div className="fguar">
                 <span className="f48">48 h</span>
-                <div><b>Remboursable sous 48 h</b><p>Tu peux demander le remboursement dans les 48 heures qui suivent ton paiement, si tu as appliqué la méthode. <Link href="/remboursement">Conditions</Link></p></div>
+                <div><b>Tu appliques la méthode pendant 48 heures, tu ne fais aucune vente, on te rembourse la totalité de ce que tu as payé.</b><p><Link href="/remboursement">Sous conditions</Link></p></div>
               </div>
             </section>
           )}
@@ -442,7 +442,7 @@ export default function Onboarding() {
             <section>
               <div className="fguar big">
                 <span className="f48">48 h</span>
-                <div><b>Pas satisfait ? On te rembourse.</b><span className="ftag">Garantie 48 h</span><p>Remboursement possible dans les 48 heures qui suivent ton paiement, si tu as appliqué la méthode (625 variantes créées). <Link href="/remboursement">Voir les conditions</Link></p></div>
+                <div><b>Tu appliques la méthode pendant 48 heures, tu ne fais aucune vente, on te rembourse la totalité de ce que tu as payé.</b><p><Link href="/remboursement">Sous conditions</Link></p></div>
               </div>
               <h1><Hl s="Choisis ton plan." g="ton plan" /></h1>
               <div className="fplans">
