@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation';
 import { useBrands } from '@/lib/useBrands';
 import { THEMES, GENERAL } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
-import { supabase, authError } from '@/lib/supabase';
 import { JOURNEY } from '@/lib/journey';
 import CheckoutModal, { preloadWhop } from '@/components/CheckoutModal';
 import { Logo } from '@/components/SiteHeader';
@@ -114,7 +113,6 @@ export default function Onboarding() {
   const [custom, setCustom] = useState({ dream: '', block: '' });
   const [none, setNone] = useState(false);
   const [email, setEmail] = useState('');
-  const [pw, setPw] = useState('');
   const [first, setFirst] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -176,9 +174,6 @@ export default function Onboarding() {
   const finish = async () => {
     setBusy(true); setErr('');
     const profile = { first: first.trim(), email: email.trim(), ...a, dreamCustom: custom.dream, blockCustom: custom.block, none };
-    const { data, error } = await supabase().auth.signUp({ email: email.trim(), password: pw, options: { data: { first_name: first.trim() } } });
-    if (error) { setBusy(false); setErr(authError(error)); return; }
-    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setBusy(false); setErr('Un compte existe déjà avec cet email. Connecte-toi depuis la page de connexion.'); return; }
     try { await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) }); } catch (e) {}
     setMine(a.themes); setProfile({ ...profile, name: first.trim() }); setDone(true);
     next();
@@ -190,7 +185,7 @@ export default function Onboarding() {
     if (S.t === 'single') return a[S.id] !== undefined && (!isCustom || custom[S.id].trim());
     if (S.t === 'themes') return a.themes.length || none;
     if (S.t === 'calc') return pct >= 100 && a.comfort && a.contact;
-    if (S.t === 'account') return /^\S+@\S+\.\S+$/.test(email) && first.trim() && pw.length >= 8;
+    if (S.t === 'account') return /^\S+@\S+\.\S+$/.test(email) && first.trim();
     return true;
   })();
   const barPct = Math.round(((step + 1) / SCREENS.length) * 100);
@@ -420,11 +415,10 @@ export default function Onboarding() {
           {S.t === 'account' && (
             <section>
               <p className="fk">{S.k}</p>
-              <h1><Hl s="Crée ton compte pour garder ton plan" g="garder ton plan" /></h1>
+              <h1><Hl s="Où t’envoyer ton plan ?" g="ton plan" /></h1>
               <div className="fcard fform">
                 <label>Ton prénom<input value={first} onChange={e => setFirst(e.target.value)} autoComplete="given-name" /></label>
                 <label>Ton email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
-                <label>Choisis un mot de passe<input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="new-password" minLength={8} placeholder="8 caractères minimum" /></label>
               </div>
               <div className="fguar">
                 <span className="f48">48 h</span>
@@ -488,7 +482,7 @@ export default function Onboarding() {
           )}
           {S.t === 'account' && (
             <>
-              <div className="fnav"><span /><button type="button" className="fnext" disabled={!canNext || busy} onClick={finish}>{busy ? 'Envoi…' : 'Créer mon compte'}</button></div>
+              <div className="fnav"><span /><button type="button" className="fnext" disabled={!canNext || busy} onClick={finish}>{busy ? 'Envoi…' : 'Continuer'}</button></div>
               {err && <p className="ferr">{err}</p>}
               <p className="fnote">En continuant, tu acceptes que ton email et tes réponses soient utilisés pour créer ton compte et préparer ton plan. <Link href="/confidentialite">Confidentialité</Link></p>
             </>

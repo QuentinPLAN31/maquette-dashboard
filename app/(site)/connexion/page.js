@@ -45,7 +45,8 @@ export default function Connexion() {
         {err && <p className="auth-note" role="alert">{err}</p>}
         {info && <p className="auth-note" role="status">{info}</p>}
         <div className="auth-no">
-          <span>{t.nop}</span> <Link href="/onboarding">{t.mk} →</Link>
+          <span>Tu as déjà payé ?</span> <Link href="/creer-compte">Crée ton mot de passe →</Link>
+          <div style={{ marginTop: 10 }}><span>Pas encore de plan ?</span> <Link href="/onboarding">{t.mk} →</Link></div>
         </div>
       </div>
     </main>
