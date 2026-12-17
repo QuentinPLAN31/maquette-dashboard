@@ -4,12 +4,13 @@ import { useBrands } from '@/lib/useBrands';
 import ClipVideo from '@/components/ClipVideo';
 import { useStore } from '@/lib/useStore';
 import { aiWrite, localClips } from '@/lib/writer';
+import AiIcon from '@/components/AiIcon';
 
 const STYLES = ['Sous-titres jaunes', 'Sous-titres blancs', 'Zoom lent', 'Musique douce', 'Musique rythmée', 'Cadrage serré'];
 const PARTS = [
-  ['H', 'Accroches', '5 à 8 secondes', 'La première phrase : elle doit arrêter le pouce. Parle du problème, pas du produit.'],
-  ['C', 'Corps de la vidéo', '20 à 30 secondes', 'Une seule idée, avec tes mots. Phrases courtes, rythme rapide.'],
-  ['F', 'Appels à l’action', 'environ 5 secondes', 'Dis exactement quoi faire : le lien est en bio, l’offre en une phrase.'],
+  ['H', 'Accroches', '5 à 8 secondes', 'La première phrase de ta vidéo. Elle doit donner envie de regarder la suite : parle d’un problème que la personne connaît, pas du produit.'],
+  ['C', 'Corps de la vidéo', '20 à 30 secondes', 'Le cœur de la vidéo : une seule idée, expliquée simplement avec tes mots, en phrases courtes.'],
+  ['F', 'Appels à l’action', 'environ 5 secondes', 'La fin de la vidéo : dis clairement quoi faire, par exemple « le lien est en bio », et résume l’offre en une phrase.'],
 ];
 const LENGTHS = [['court', 'Court (1 phrase)'], ['moyen', 'Moyen (2 à 3 phrases)'], ['long', 'Long (un paragraphe)']];
 const slug = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
@@ -27,6 +28,7 @@ export default function Studio() {
   const [shown, setShown] = useState(24);
   const [note, setNote] = useState('');
   const [hint, setHint] = useState('');
+  const [more, setMore] = useState(false);
 
   const key = slug(name);
   const known = all.find(b => slug(b.name) === key);
@@ -84,14 +86,17 @@ export default function Studio() {
           <div style={{ flex: '0 0 230px' }}><label>Longueur des textes</label>
             <select value={length} onChange={e => setLength(e.target.value)}>{LENGTHS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
         </div>
-        <details className="stu-more">
-          <summary>Aider l’IA : décris le produit (facultatif)</summary>
-          <div className="row" style={{ marginTop: 10 }}>
+        <button type="button" className={'stu-toggle' + (more ? ' open' : '')} onClick={() => setMore(m => !m)} aria-expanded={more}>
+          <span><b>Ajouter des détails sur le produit</b><small>Facultatif. Plus tu en dis, plus les propositions de l’IA sont précises.</small></span>
+          <em>{more ? 'Masquer' : 'Afficher'}<i aria-hidden="true">▾</i></em>
+        </button>
+        {more && (
+          <div className="row" style={{ marginTop: 12 }}>
             <div><label>Problème que résout le produit</label><input value={info.pain} onChange={e => setInfo('pain', e.target.value)} placeholder="perdre du temps sur la facturation" /></div>
             <div><label>Objectif de l’utilisateur</label><input value={info.goal} onChange={e => setInfo('goal', e.target.value)} placeholder="facturer un client en deux minutes" /></div>
             <div><label>Offre</label><input value={info.offer} onChange={e => setInfo('offer', e.target.value)} placeholder="un essai gratuit de 14 jours" /></div>
           </div>
-        </details>
+        )}
       </div>
 
       <div className="card">
@@ -102,10 +107,10 @@ export default function Studio() {
             <div className="stu-head">
               <div><b>{title}</b> <span className="tag">{dur}</span> {clips(g).length > 0 && <span className="tag">{counts[g]}/{clips(g).length} filmés</span>}
                 <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>{tip}</p></div>
-              <button className="btn sm ai-btn" disabled={!name.trim() || busy === g} onClick={() => propose(g)}>✦ {busy === g ? 'Rédaction…' : 'Proposer avec l’IA'}</button>
+              <button className="btn sm ai-btn" disabled={!name.trim() || busy === g} onClick={() => propose(g)}><AiIcon />{busy === g ? 'Rédaction…' : 'Proposer avec l’IA'}</button>
             </div>
 
-            {hint === g && <p className="muted" style={{ margin: '4px 0 10px' }}>Pas assez d’éléments pour proposer un texte. Ouvre « Aider l’IA : décris le produit » en haut (problème, objectif, offre), puis réessaie.</p>}
+            {hint === g && <p className="muted" style={{ margin: '4px 0 10px' }}>Pas assez d’éléments pour proposer un texte. Ouvre « Ajouter des détails sur le produit » en haut (problème, objectif, offre), puis réessaie.</p>}
             {props[g].length > 0 && (
               <div className="stu-props">
                 <small>Propositions : garde celles qui te plaisent, tu pourras les modifier.</small>

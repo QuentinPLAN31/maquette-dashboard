@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/lib/useStore';
 import { fitFor } from '@/lib/fit';
 
-import { DEFAULT_MSGS } from '@/lib/messages';
+import { DEFAULT_MSGS, fillMsg } from '@/lib/messages';
 const DEFAULT_TPL = DEFAULT_MSGS.first;
 const NETS = [
   ['instagram', 'Instagram', 30],
@@ -24,6 +24,7 @@ function urlFor(b, net) {
 export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, onOpen }) {
   const [tplRaw, setTpl] = useStore('dmTemplate', null);
   const tpl = tplRaw || DEFAULT_TPL;
+  const [prof] = useStore('profile', null);
   const [status, setStatus] = useStore('status', {});
   const [chan, setChan] = useStore('channels', {});
   const [log, setLog] = useStore('dmLog', {});
@@ -34,8 +35,9 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
   const pendingRef = useRef(null);
   pendingRef.current = pending;
 
-  const base = useMemo(() => tpl.replace(/\{marque\}/g, brand.name).replace(/\{theme\}/g, brand.theme ? `du secteur ${brand.theme.toLowerCase()}` : ''), [tpl, brand]);
-  useEffect(() => { setText(base.replace(/\s+/g, ' ').replace(' ,', ',').trim()); setNote(''); setPending(null); }, [base]);
+  const firstName = (prof && (prof.first || prof.name)) || '';
+  const base = useMemo(() => fillMsg(tpl, brand, firstName), [tpl, brand, firstName]);
+  useEffect(() => { setText(base); setNote(''); setPending(null); }, [base]);
 
   const count = net => (log[today()] || {})[net] || 0;
   const best = BEST[brand.type] || [];
@@ -54,12 +56,14 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
     setPending({ net, label });
     setNote(`Message copié. Colle-le dans la conversation avec Ctrl+V (ou ⌘V), envoie-le, puis ferme l’onglet : tu reviens ici.`);
   };
-  const sendEmail = () => { markSent('email', 'Email'); setNote(`Email envoyé à ${brand.name}.`); };
-  const both = () => {
-    const [net, label] = NETS.find(n => n[0] === (best[0] || 'instagram'));
-    if (brand.email) sendEmail();
-    openNet(net, label);
+  const mailParts = () => ({ to: encodeURIComponent(brand.email || ''), su: encodeURIComponent('Vidéo test pour ' + brand.name), body: encodeURIComponent(text) });
+  const sendEmail = () => {
+    const m = mailParts();
+    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${m.to}&su=${m.su}&body=${m.body}`, '_blank', 'noopener');
+    setPending({ net: 'email', label: 'Email' });
+    setNote('Gmail s’ouvre avec le message prêt. Envoie-le, puis reviens ici pour valider.');
   };
+  const mailtoHref = () => { const m = mailParts(); return `mailto:${brand.email}?subject=${m.su}&body=${m.body}`; };
   const confirm = () => {
     markSent(pending.net, pending.label);
     setPending(null);
@@ -114,7 +118,7 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
         ))}
       </div>
       <p className="muted" style={{ fontSize: 12.5, margin: '8px 0' }}>★ = canal conseillé pour ce type de marque. Le compteur est un repère prudent pour ne pas envoyer trop de messages d’un coup ; ce n’est pas une règle officielle des réseaux.</p>
-      <button className="btn coral" onClick={both}>Les deux : email + {NETS.find(n => n[0] === (best[0] || 'instagram'))[1]}</button>
+      {brand.email && <p className="muted" style={{ fontSize: 12.5, margin: '0 0 8px' }}>Email : s’ouvre dans Gmail, prêt à envoyer. Pas Gmail ? <a href={mailtoHref()} style={{ color: '#3d5fff', fontWeight: 600 }}>Ouvrir avec ma messagerie</a>.</p>}
 
       {note && <div className="msg" style={{ marginTop: 12 }}>{note}</div>}
       {pending && (

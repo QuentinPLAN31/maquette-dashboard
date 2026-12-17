@@ -1,44 +1,78 @@
 'use client';
-import { useState } from 'react';
-import { VIDEOS, BRANDS, MODELS, SAMPLE_CONTRACTS, stats, earned } from '@/lib/mock';
+import { useMemo, useState } from 'react';
+import { VIDEOS, BRANDS, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
 const eur = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const slug = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+const Ico = ({ d }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const ICONS = {
+  eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  click: <><path d="M9 9l10 4-4.5 1.5L13 19 9 9z" /><path d="M5 5l2 2M3 10h3M10 3v3" /></>,
+  tag: <><path d="M20 12l-8 8-9-9V3h8l9 9z" /><circle cx="7.5" cy="7.5" r="1.5" /></>,
+  play: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5-4.5-2.5z" /></>,
+};
 
 export default function Resultats() {
   const [list, setList] = useStore('contracts', SAMPLE_CONTRACTS);
+  const [vids, setVids] = useStore('videos', VIDEOS);
+  const [studio] = useStore('studio', {});
   const [showNew, setShowNew] = useState(false);
-  const [editId, setEditId] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [hookBrand, setHookBrand] = useState('');
   const [nf, setNf] = useState({ brand: BRANDS[0].name, model: 'video', amount: 30 });
+  const [nv, setNv] = useState({ brand: '', hook: '', views: '', clicks: '', signups: '' });
+
+  const stats = brand => { const v = vids.filter(x => x.brand === brand); return { videos: v.length, views: v.reduce((s, x) => s + x.views, 0), signups: v.reduce((s, x) => s + x.signups, 0) }; };
+  const earned = c => { const s = stats(c.brand); return c.model === 'video' ? c.amount * s.videos : c.model === 'views' ? (c.amount * s.views) / 1000 : c.amount * s.signups; };
   const contracts = list.map(c => ({ ...c, ...stats(c.brand), gained: earned(c) }));
   const upd = (id, patch) => setList(l => l.map(c => (c.id === id ? { ...c, ...patch } : c)));
-  const del = id => setList(l => l.filter(c => c.id !== id));
+  const del = id => { setList(l => l.filter(c => c.id !== id)); setOpenId(null); };
   const addContract = () => { setList(l => [...l, { id: 'n' + Date.now(), brand: nf.brand.trim(), model: nf.model, amount: +nf.amount || 0, paid: 0 }]); setNf({ ...nf, amount: 30 }); };
   const gained = contracts.reduce((s, c) => s + c.gained, 0), paid = contracts.reduce((s, c) => s + c.paid, 0);
-  const byHook = {};
-  VIDEOS.forEach(v => { const h = (byHook[v.hook] ||= { views: 0, signups: 0, n: 0 }); h.views += v.views; h.signups += v.signups; h.n++; });
-  const rank = Object.entries(byHook).map(([k, h]) => ({ k, ...h, rate: h.signups / h.views })).sort((a, b) => b.rate - a.rate);
-  const max = Math.max(...rank.map(r => r.rate));
-  const tv = VIDEOS.reduce((s, v) => s + v.views, 0), tc = VIDEOS.reduce((s, v) => s + v.clicks, 0), ts = VIDEOS.reduce((s, v) => s + v.signups, 0);
+  const rest = Math.max(0, gained - paid);
+  const tv = vids.reduce((s, v) => s + v.views, 0), tc = vids.reduce((s, v) => s + v.clicks, 0), ts = vids.reduce((s, v) => s + v.signups, 0);
+  const brandsWithVideos = [...new Set(vids.map(v => v.brand))];
+  const hb = hookBrand && brandsWithVideos.includes(hookBrand) ? hookBrand : brandsWithVideos[0] || '';
+  const hookText = (brand, id) => { const h = (((studio[slug(brand)] || {}).clips || {}).H || []).find(c => c.id === id); return h ? h.text : ''; };
+  const rank = useMemo(() => {
+    const m = {};
+    vids.filter(v => v.brand === hb).forEach(v => { const h = (m[v.hook] ||= { views: 0, signups: 0, n: 0 }); h.views += v.views; h.signups += v.signups; h.n++; });
+    return Object.entries(m).map(([k, h]) => ({ k, ...h, rate: h.views ? h.signups / h.views : 0 })).sort((a, b) => b.rate - a.rate);
+  }, [vids, hb]);
+  const max = Math.max(0.0001, ...rank.map(r => r.rate));
+  const cur = contracts.find(c => c.id === openId);
+  const addVideo = () => { if (!nv.brand.trim()) return; setVids(v => [...v, { id: Date.now(), brand: nv.brand.trim(), hook: nv.hook.trim() || 'H1', views: +nv.views || 0, clicks: +nv.clicks || 0, signups: +nv.signups || 0 }]); setNv({ ...nv, hook: '', views: '', clicks: '', signups: '' }); };
+  const updVid = (id, patch) => setVids(v => v.map(x => (x.id === id ? { ...x, ...patch } : x)));
+  const stateOf = c => (!c.videos ? ['wait', 'En attente'] : Math.max(0, c.gained - c.paid) === 0 ? ['ok', 'Soldé'] : ['due', 'À recevoir']);
+
   return (
     <>
       <h1>Résultats</h1>
-      <p className="muted">Tout est suivi au même endroit : vues, clics, ventes et revenus de chaque contrat.</p>
-      <div className="card rs-sum">
-        <div className="rs-main"><span>Revenus générés</span><b>{eur(gained)}</b></div>
-        <div className="rs-side">
-          <div><span>Déjà reçus</span><b>{eur(paid)}</b></div>
-          <div><span>Reste à recevoir</span><b className="warm">{eur(Math.max(0, gained - paid))}</b></div>
-          <div><span>Contrats</span><b>{contracts.length}</b></div>
+      <p className="muted">Tes revenus se calculent à partir des chiffres de tes vidéos et des conditions de chaque contrat.</p>
+
+      <div className="rs2">
+        <div className="rs2-hero">
+          <span>Revenus générés</span>
+          <b>{eur(gained)}</b>
+          <small>{contracts.length} contrat{contracts.length > 1 ? 's' : ''} · {vids.length} vidéo{vids.length > 1 ? 's' : ''}</small>
         </div>
-        <ul className="rs-inline">
-          <li><b>{fmt(tv)}</b> vues</li><li><b>{fmt(tc)}</b> clics sur ton lien</li><li><b>{fmt(ts)}</b> inscriptions / ventes</li><li><b>{VIDEOS.length}</b> vidéos publiées</li>
-        </ul>
+        <div className="rs2-pay">
+          <div className="rs2-stack" aria-hidden="true"><i className="g" style={{ width: gained ? Math.min(100, (paid / gained) * 100) + '%' : '0%' }} /><i className="o" style={{ width: gained ? Math.min(100, (rest / gained) * 100) + '%' : '0%' }} /></div>
+          <div className="rs2-leg">
+            <div><i className="g" /><span>Déjà reçus</span><b>{eur(paid)}</b></div>
+            <div><i className="o" /><span>Reste à recevoir</span><b>{eur(rest)}</b></div>
+          </div>
+        </div>
+        <div className="rs2-tiles">
+          {[['eye', 'Vues', fmt(tv), '#3d5fff'], ['click', 'Clics sur ton lien', fmt(tc), '#7a6bff'], ['tag', 'Inscriptions / ventes', fmt(ts), '#ee5a3c'], ['play', 'Vidéos publiées', vids.length, '#14a35a']].map(([ic, l, v, c]) => (
+            <div key={l}><i style={{ background: c + '1f', color: c }}><Ico d={ICONS[ic]} /></i><span><b>{v}</b><small>{l}</small></span></div>))}
+        </div>
       </div>
 
       <div className="ct-head">
-        <div><h2 style={{ margin: 0 }}>Contrats</h2><p className="muted" style={{ margin: '4px 0 0' }}>Les revenus se calculent à partir des vues, vidéos et ventes suivies. Tu saisis seulement ce que tu as déjà reçu.</p></div>
+        <div><h2 style={{ margin: 0 }}>Contrats</h2><p className="muted" style={{ margin: '4px 0 0' }}>Clique sur un contrat pour voir le détail et saisir ce que tu as déjà reçu.</p></div>
         <button className="btn" onClick={() => setShowNew(v => !v)}>{showNew ? 'Fermer' : '+ Nouveau contrat'}</button>
       </div>
       {showNew && (
@@ -51,54 +85,96 @@ export default function Resultats() {
           </div>
         </div>
       )}
-      <div className="card ct-list">
+      <div className="ctc-grid">
         {contracts.map(c => {
-          const rest = Math.max(0, c.gained - c.paid);
-          const pct = c.gained > 0 ? Math.min(100, Math.round((c.paid / c.gained) * 100)) : 0;
-          const state = !c.videos ? ['wait', 'En attente'] : rest === 0 ? ['ok', 'Soldé'] : ['due', 'À recevoir'];
-          const open = editId === c.id;
+          const st = stateOf(c); const pct = c.gained > 0 ? Math.min(100, Math.round((c.paid / c.gained) * 100)) : 0;
           return (
-            <div className={'ctr' + (open ? ' open' : '')} key={c.id}>
-              <button className="ctr-row" onClick={() => setEditId(open ? null : c.id)} aria-expanded={open}>
-                <i className="bx-av">{c.brand[0]}</i>
-                <span className="ctr-name"><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></span>
-                <span className="ctr-bar"><span><i style={{ width: pct + '%' }} /></span><small>{eur(c.paid)} reçus sur {c.videos ? eur(c.gained) : '—'}</small></span>
-                <span className={'ct-st ' + state[0]}>{state[1]}</span>
-                <span className="ctr-chev" aria-hidden="true">{open ? '▴' : '▾'}</span>
-              </button>
-              {open && (
-                <div className="ctr-det">
-                  <div className="ctr-nums"><div><b>{c.videos}</b><small>Vidéos</small></div><div><b>{fmt(c.views)}</b><small>Vues</small></div><div><b>{c.signups}</b><small>Ventes</small></div><div><b>{c.videos ? eur(rest) : '—'}</b><small>Reste</small></div></div>
-                  <div className="ctr-edit">
-                    <div><label>Conditions</label><div style={{ display: 'flex', gap: 6 }}>
-                      <input type="number" style={{ width: 84 }} value={c.amount} onChange={e => upd(c.id, { amount: +e.target.value })} />
-                      <select value={c.model} onChange={e => upd(c.id, { model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></div>
-                    <div><label>Déjà reçu (€)</label><input type="number" value={c.paid} onChange={e => upd(c.id, { paid: +e.target.value })} /></div>
-                    <button className="ct-del" onClick={() => del(c.id)}>Supprimer ce contrat</button>
-                  </div>
-                </div>)}
-            </div>);
+            <button className={'ctc' + (openId === c.id ? ' on' : '')} key={c.id} onClick={() => setOpenId(c.id)}>
+              <span className="ctc-top"><i className="bx-av">{c.brand[0]}</i><span className="ctc-n"><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></span><span className={'ct-st ' + st[0]}>{st[1]}</span></span>
+              <span className="ctc-amt"><b>{c.videos ? eur(c.gained) : '—'}</b><small>générés</small></span>
+              <span className="ctc-bar"><i style={{ width: pct + '%' }} /></span>
+              <span className="ctc-foot"><span>{eur(c.paid)} reçus</span><span>{c.videos} vidéo{c.videos > 1 ? 's' : ''}</span></span>
+            </button>);
         })}
-        {!contracts.length && <p className="muted" style={{ margin: 0 }}>Aucun contrat pour le moment. Crée-le dès qu’une marque est d’accord.</p>}
+        {!contracts.length && <div className="card muted" style={{ gridColumn: '1 / -1' }}>Aucun contrat pour le moment. Crée-le dès qu’une marque est d’accord.</div>}
       </div>
 
-      <div className="grid2">
+      {cur && (
+        <aside className="drawer ct-drawer" role="dialog" aria-label={'Contrat ' + cur.brand}>
+          <div className="drawer-h">
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><i className="bx-av">{cur.brand[0]}</i><div><h2 style={{ margin: 0 }}>{cur.brand}</h2><span className={'ct-st ' + stateOf(cur)[0]}>{stateOf(cur)[1]}</span></div></div>
+            <button className="btn sm ghost" onClick={() => setOpenId(null)}>Fermer</button>
+          </div>
+          <section className="cd-sec">
+            <h3>Ce que tu as gagné</h3>
+            <div className="cd-big">{cur.videos ? eur(cur.gained) : '—'}</div>
+            <div className="cd-rows">
+              <div><span>Déjà reçu</span><b>{eur(cur.paid)}</b></div>
+              <div><span>Reste à recevoir</span><b>{cur.videos ? eur(Math.max(0, cur.gained - cur.paid)) : '—'}</b></div>
+            </div>
+          </section>
+          <section className="cd-sec">
+            <h3>Chiffres des vidéos</h3>
+            <div className="cd-rows">
+              <div><span>Vidéos</span><b>{cur.videos}</b></div><div><span>Vues</span><b>{fmt(cur.views)}</b></div><div><span>Inscriptions / ventes</span><b>{cur.signups}</b></div>
+            </div>
+          </section>
+          <section className="cd-sec">
+            <h3>Modifier</h3>
+            <label>Conditions du contrat</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input type="number" style={{ width: 90 }} value={cur.amount} onChange={e => upd(cur.id, { amount: +e.target.value })} />
+              <select value={cur.model} onChange={e => upd(cur.id, { model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            </div>
+            <label style={{ marginTop: 12 }}>Déjà reçu (€)</label>
+            <input type="number" value={cur.paid} onChange={e => upd(cur.id, { paid: +e.target.value })} />
+          </section>
+          <button className="ct-del" onClick={() => del(cur.id)}>Supprimer ce contrat</button>
+        </aside>
+      )}
+
+      <div className="grid2 res-bottom">
         <div className="card">
-          <h2>Meilleures accroches</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0 }}>Meilleures accroches</h2>
+            {brandsWithVideos.length > 0 && <select value={hb} onChange={e => setHookBrand(e.target.value)} style={{ width: 170 }}>{brandsWithVideos.map(b => <option key={b}>{b}</option>)}</select>}
+          </div>
+          <p className="muted" style={{ fontSize: 13, margin: '6px 0 12px' }}>Classées pour la marque choisie, par inscriptions pour 1 000 vues. Une accroche ne marche pas pareil pour toutes les offres, donc on ne mélange pas les marques.</p>
           {rank.map((r, i) => (
-            <div className="check" key={r.k}>
-              <b style={{ width: 34 }}>{r.k}</b>
-              <div className="bar" style={{ flex: 1 }}><i style={{ width: (r.rate / max) * 100 + '%' }} /></div>
-              <span style={{ width: 110, textAlign: 'right', fontSize: 13 }}>{(r.rate * 1000).toFixed(1)} insc. / 1 000 vues</span>
-              {i === 0 && <span className="tag">à refaire</span>}
+            <div className="hk" key={r.k}>
+              <div className="check"><b style={{ width: 34 }}>{r.k}</b>
+                <div className="bar" style={{ flex: 1 }}><i style={{ width: (r.rate / max) * 100 + '%' }} /></div>
+                <span style={{ width: 120, textAlign: 'right', fontSize: 13 }}>{(r.rate * 1000).toFixed(1)} insc. / 1 000 vues</span>
+                {i === 0 && rank.length > 1 && <span className="tag">à refaire</span>}</div>
+              {hookText(hb, r.k) && <small className="muted">« {hookText(hb, r.k)} »</small>}
             </div>))}
-          <p className="muted" style={{ marginBottom: 0, fontSize: 13 }}>Conseil : refilme 2 variantes de {rank[0].k} pour tester d’autres angles.</p>
+          {!rank.length && <p className="muted">Ajoute des vidéos pour voir quelles accroches marchent.</p>}
+          {rank.length > 1 && <p className="muted" style={{ marginBottom: 0, fontSize: 13 }}>Conseil : refilme 2 variantes de {rank[0].k} pour tester d’autres angles.</p>}
         </div>
         <div className="card">
           <h2>Vidéos</h2>
-          <div className="scroll"><table>
-            <thead><tr><th>Marque</th><th>Accroche</th><th>Vues</th><th>Clics</th><th>Insc.</th></tr></thead>
-            <tbody>{VIDEOS.map(v => <tr key={v.id}><td>{v.brand}</td><td><span className="tag">{v.hook}</span></td><td>{fmt(v.views)}</td><td>{fmt(v.clicks)}</td><td>{v.signups}</td></tr>)}</tbody>
+          <p className="muted" style={{ fontSize: 13, margin: '0 0 10px' }}>Saisis les chiffres de chaque vidéo publiée : les revenus de tes contrats se recalculent aussitôt. Le lien automatique avec tes réseaux n’existe pas encore.</p>
+          <div className="scroll"><table className="vt">
+            <thead><tr><th>Marque</th><th>Accroche</th><th>Vues</th><th>Clics</th><th>Insc.</th><th /></tr></thead>
+            <tbody>
+              {vids.map(v => (
+                <tr key={v.id}>
+                  <td>{v.brand}</td>
+                  <td><input value={v.hook} onChange={e => updVid(v.id, { hook: e.target.value })} style={{ width: 54 }} /></td>
+                  <td><input type="number" value={v.views} onChange={e => updVid(v.id, { views: +e.target.value || 0 })} /></td>
+                  <td><input type="number" value={v.clicks} onChange={e => updVid(v.id, { clicks: +e.target.value || 0 })} /></td>
+                  <td><input type="number" value={v.signups} onChange={e => updVid(v.id, { signups: +e.target.value || 0 })} style={{ width: 64 }} /></td>
+                  <td><button className="ct-del" onClick={() => setVids(a => a.filter(x => x.id !== v.id))} aria-label="Supprimer">✕</button></td>
+                </tr>))}
+              <tr className="vt-new">
+                <td><input list="brands2" placeholder="Marque" value={nv.brand} onChange={e => setNv({ ...nv, brand: e.target.value })} /><datalist id="brands2">{[...new Set([...list.map(c => c.brand), ...BRANDS.map(b => b.name)])].map(n => <option key={n} value={n} />)}</datalist></td>
+                <td><input placeholder="H1" value={nv.hook} onChange={e => setNv({ ...nv, hook: e.target.value })} style={{ width: 54 }} /></td>
+                <td><input type="number" placeholder="0" value={nv.views} onChange={e => setNv({ ...nv, views: e.target.value })} /></td>
+                <td><input type="number" placeholder="0" value={nv.clicks} onChange={e => setNv({ ...nv, clicks: e.target.value })} /></td>
+                <td><input type="number" placeholder="0" value={nv.signups} onChange={e => setNv({ ...nv, signups: e.target.value })} style={{ width: 64 }} /></td>
+                <td><button className="btn sm" onClick={addVideo} disabled={!nv.brand.trim()}>+</button></td>
+              </tr>
+            </tbody>
           </table></div>
         </div>
       </div>

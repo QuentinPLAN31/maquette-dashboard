@@ -25,6 +25,7 @@ export default function Marques() {
   const [saved, setSaved] = useStore('saved', []);
   const [seen, setSeen] = useStore('seen', []);
   const [openId, setOpenId] = useState(null);
+  const [queue, setQueue] = useState(null);
   const [tab, setTab] = useState('all');
   const [theme, setTheme] = useState('');
   const [type, setType] = useState('');
@@ -69,9 +70,8 @@ export default function Marques() {
   const allOn = selectable.length > 0 && selectable.every(b => sel.has(b.id));
   const send = () => {
     const ids = [...sel].filter(isOpen);
-    setStatus(s => ({ ...s, ...Object.fromEntries(ids.map(id => [id, 'contacted'])) }));
-    setMsg(`${ids.length} email${ids.length > 1 ? 's' : ''} envoyé${ids.length > 1 ? 's' : ''}. Retrouve-les dans l’onglet Suivi.`);
-    setSel(new Set());
+    if (!ids.length) return;
+    setQueue(ids); open(ids[0]); setSel(new Set());
   };
   const toSuivi = ids => {
     const n = ids.filter(id => st(id) === 'new');
@@ -179,7 +179,7 @@ export default function Marques() {
           <button className="btn" onClick={send}>Contacter la sélection</button>
         </div>
       )}
-      {openId && all.find(b => b.id === openId) && <BrandPanel brand={all.find(b => b.id === openId)} list={list} mine={mine} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onClose={() => setOpenId(null)} onOpen={open} />}
+      {openId && all.find(b => b.id === openId) && <BrandPanel brand={all.find(b => b.id === openId)} list={queue ? queue.map(id => all.find(b => b.id === id)).filter(Boolean) : list} mine={mine} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onClose={() => { setOpenId(null); setQueue(null); }} onOpen={open} />}
     </>
   );
 }

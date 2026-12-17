@@ -4,6 +4,7 @@ import { useBrands } from '@/lib/useBrands';
 import { REPLIES, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 import { aiWrite, localMessages } from '@/lib/writer';
+import AiIcon from '@/components/AiIcon';
 import { DEFAULT_MSGS, DEFAULT_CADENCE, VARS, fillMsg } from '@/lib/messages';
 
 const STAGES = [
@@ -74,7 +75,7 @@ export default function Suivi() {
       <section className="sv-msgs">
         <div className="sv-top">
           <div><h2 style={{ margin: 0 }}>Tes messages</h2><p className="muted" style={{ margin: '4px 0 0' }}>Écris une fois ce que tu envoies aux marques : le premier message, les relances et ta réponse quand elles s’intéressent. Les mots entre accolades sont remplacés pour chaque marque.</p></div>
-          <button className="btn ai-btn" disabled={aiBusy} onClick={askAi}>✦ {aiBusy ? 'Rédaction…' : 'Rédiger avec l’IA'}</button>
+          <button className="btn ai-btn" disabled={aiBusy} onClick={askAi}><AiIcon />{aiBusy ? 'Rédaction…' : 'Rédiger avec l’IA'}</button>
         </div>
         <div className="sv-steps">
           {MSG_DEFS.map((m, i) => (
