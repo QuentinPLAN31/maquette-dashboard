@@ -25,21 +25,20 @@ export default function Resultats() {
     <>
       <h1>Résultats</h1>
       <p className="muted">Tout est suivi au même endroit : vues, clics, ventes et revenus de chaque contrat.</p>
-      <div className="stats">
-        <div className="stat"><b>{eur(gained)}</b>Revenus générés</div>
-        <div className="stat"><b>{eur(paid)}</b>Déjà reçus</div>
-        <div className="stat"><b>{eur(Math.max(0, gained - paid))}</b>Reste à recevoir</div>
-        <div className="stat"><b>{contracts.length}</b>Contrats</div>
-      </div>
-      <div className="stats" style={{ marginTop: 0 }}>
-        <div className="stat"><b>{fmt(tv)}</b>Vues</div>
-        <div className="stat"><b>{fmt(tc)}</b>Clics sur ton lien</div>
-        <div className="stat"><b>{fmt(ts)}</b>Inscriptions / ventes</div>
-        <div className="stat"><b>{VIDEOS.length}</b>Vidéos publiées</div>
+      <div className="card rs-sum">
+        <div className="rs-main"><span>Revenus générés</span><b>{eur(gained)}</b></div>
+        <div className="rs-side">
+          <div><span>Déjà reçus</span><b>{eur(paid)}</b></div>
+          <div><span>Reste à recevoir</span><b className="warm">{eur(Math.max(0, gained - paid))}</b></div>
+          <div><span>Contrats</span><b>{contracts.length}</b></div>
+        </div>
+        <ul className="rs-inline">
+          <li><b>{fmt(tv)}</b> vues</li><li><b>{fmt(tc)}</b> clics sur ton lien</li><li><b>{fmt(ts)}</b> inscriptions / ventes</li><li><b>{VIDEOS.length}</b> vidéos publiées</li>
+        </ul>
       </div>
 
       <div className="ct-head">
-        <div><h2 style={{ margin: 0 }}>Contrats</h2><p className="muted" style={{ margin: '4px 0 0' }}>Les revenus se calculent tout seuls à partir des vues, vidéos et ventes suivies. Tu saisis seulement ce que tu as déjà reçu.</p></div>
+        <div><h2 style={{ margin: 0 }}>Contrats</h2><p className="muted" style={{ margin: '4px 0 0' }}>Les revenus se calculent à partir des vues, vidéos et ventes suivies. Tu saisis seulement ce que tu as déjà reçu.</p></div>
         <button className="btn" onClick={() => setShowNew(v => !v)}>{showNew ? 'Fermer' : '+ Nouveau contrat'}</button>
       </div>
       {showNew && (
@@ -52,43 +51,35 @@ export default function Resultats() {
           </div>
         </div>
       )}
-      <div className="ct-grid">
+      <div className="card ct-list">
         {contracts.map(c => {
           const rest = Math.max(0, c.gained - c.paid);
           const pct = c.gained > 0 ? Math.min(100, Math.round((c.paid / c.gained) * 100)) : 0;
-          const state = !c.videos ? ['wait', 'En attente de vidéo'] : rest === 0 ? ['ok', 'Soldé'] : ['due', 'À recevoir'];
-          const editing = editId === c.id;
+          const state = !c.videos ? ['wait', 'En attente'] : rest === 0 ? ['ok', 'Soldé'] : ['due', 'À recevoir'];
+          const open = editId === c.id;
           return (
-            <article className="ct" key={c.id}>
-              <header>
+            <div className={'ctr' + (open ? ' open' : '')} key={c.id}>
+              <button className="ctr-row" onClick={() => setEditId(open ? null : c.id)} aria-expanded={open}>
                 <i className="bx-av">{c.brand[0]}</i>
-                <div><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></div>
+                <span className="ctr-name"><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></span>
+                <span className="ctr-bar"><span><i style={{ width: pct + '%' }} /></span><small>{eur(c.paid)} reçus sur {c.videos ? eur(c.gained) : '—'}</small></span>
                 <span className={'ct-st ' + state[0]}>{state[1]}</span>
-              </header>
-              <div className="ct-big"><span>Généré</span><b>{c.videos ? eur(c.gained) : '—'}</b></div>
-              <div className="ct-bar"><i style={{ width: pct + '%' }} /></div>
-              <div className="ct-line"><span>Reçu <b>{eur(c.paid)}</b></span><span>Reste <b>{c.videos ? eur(rest) : '—'}</b></span></div>
-              <div className="ct-mini">
-                <div><b>{c.videos}</b><small>Vidéos</small></div>
-                <div><b>{fmt(c.views)}</b><small>Vues</small></div>
-                <div><b>{c.signups}</b><small>Ventes</small></div>
-              </div>
-              {editing && (
-                <div className="ct-edit">
-                  <div><label>Conditions</label><div style={{ display: 'flex', gap: 6 }}>
-                    <input type="number" style={{ width: 84 }} value={c.amount} onChange={e => upd(c.id, { amount: +e.target.value })} />
-                    <select value={c.model} onChange={e => upd(c.id, { model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-                  </div></div>
-                  <div><label>Déjà reçu (€)</label><input type="number" value={c.paid} onChange={e => upd(c.id, { paid: +e.target.value })} /></div>
-                </div>
-              )}
-              <footer>
-                <button className="btn sm ghost" onClick={() => setEditId(editing ? null : c.id)}>{editing ? 'Terminé' : 'Modifier'}</button>
-                <button className="ct-del" onClick={() => del(c.id)}>Supprimer</button>
-              </footer>
-            </article>);
+                <span className="ctr-chev" aria-hidden="true">{open ? '▴' : '▾'}</span>
+              </button>
+              {open && (
+                <div className="ctr-det">
+                  <div className="ctr-nums"><div><b>{c.videos}</b><small>Vidéos</small></div><div><b>{fmt(c.views)}</b><small>Vues</small></div><div><b>{c.signups}</b><small>Ventes</small></div><div><b>{c.videos ? eur(rest) : '—'}</b><small>Reste</small></div></div>
+                  <div className="ctr-edit">
+                    <div><label>Conditions</label><div style={{ display: 'flex', gap: 6 }}>
+                      <input type="number" style={{ width: 84 }} value={c.amount} onChange={e => upd(c.id, { amount: +e.target.value })} />
+                      <select value={c.model} onChange={e => upd(c.id, { model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></div>
+                    <div><label>Déjà reçu (€)</label><input type="number" value={c.paid} onChange={e => upd(c.id, { paid: +e.target.value })} /></div>
+                    <button className="ct-del" onClick={() => del(c.id)}>Supprimer ce contrat</button>
+                  </div>
+                </div>)}
+            </div>);
         })}
-        {!contracts.length && <div className="card muted">Aucun contrat pour le moment. Crée-le dès qu’une marque est d’accord.</div>}
+        {!contracts.length && <p className="muted" style={{ margin: 0 }}>Aucun contrat pour le moment. Crée-le dès qu’une marque est d’accord.</p>}
       </div>
 
       <div className="grid2">

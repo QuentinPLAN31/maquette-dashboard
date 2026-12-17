@@ -1,9 +1,11 @@
 'use client';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import Prompter from '@/components/Prompter';
 import { useVideo } from '@/lib/videoDb';
 
 // Import de la vidéo filmée pour un clip. Sur téléphone, le bouton ouvre directement la caméra frontale.
-export default function ClipVideo({ id, onImported, onRemoved }) {
+export default function ClipVideo({ id, text, title, onImported, onRemoved }) {
+  const [pr, setPr] = useState(false);
   const [url, save, remove, err] = useVideo('clip-' + id);
   const input = useRef(null);
   const cam = useRef(null);
@@ -23,10 +25,12 @@ export default function ClipVideo({ id, onImported, onRemoved }) {
         </div>
       ) : (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button className="btn sm" onClick={() => input.current.click()}>Importer ma vidéo</button>
-          <button className="btn sm ghost" onClick={() => cam.current.click()}>Filmer (téléphone)</button>
+          {text && <button className="btn sm" onClick={() => setPr(true)}>● Filmer avec le prompteur</button>}
+          <button className="btn sm ghost" onClick={() => input.current.click()}>Importer ma vidéo</button>
+          <button className="btn sm ghost" onClick={() => cam.current.click()}>Caméra du téléphone</button>
         </div>
       )}
+      {pr && <Prompter text={text} title={title} onRecorded={f => pick(f)} onClose={() => setPr(false)} />}
       {err && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{err}</div>}
     </div>
   );

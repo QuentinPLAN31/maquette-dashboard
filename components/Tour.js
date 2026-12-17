@@ -14,11 +14,11 @@ const stepsFor = audience => {
     { sel: '[data-tour="stats"]', title: 'Ton tableau de bord', text: 'Marques contactées, réponses, clips filmés et taux de réponse, en un coup d’œil.' },
     { sel: '[data-tour="steps"]', title: 'Ton parcours', text: 'Cinq chapitres, étape par étape : poser les bases, trouver des marques, les contacter, tourner, être payé. La prochaine étape est toujours mise en avant.' },
     { sel: '[data-tour="/marques"]', title: 'Marques : bien choisir', text: marques },
-    { sel: '[data-tour="/marques"]', title: 'Ne contacte pas n’importe qui', text: 'Une marque répond mieux à un créateur qui connaît son univers. Enregistre avec ★ celles qui te parlent vraiment, puis contacte-les une par une depuis leur fiche.' },
-    { sel: '[data-tour="/pipeline"]', title: 'Suivi', text: 'Suis chaque échange : envoyé, réponse, vidéo test, contrat.' },
-    { sel: '[data-tour="/studio"]', title: 'Studio', text: 'Tu tournes une seule fois : l’outil assemble les variantes pour chaque marque.' },
-    { sel: '[data-tour="/resultats"]', title: 'Résultats', text: 'Retrouve tes vues, tes contrats et tes revenus au même endroit.' },
-    { sel: '[data-tour="/reglages"]', title: 'Réglages', text: 'Ton profil, ton modèle de message, et le bouton pour revoir ce tutoriel quand tu veux.' },
+    { sel: '[data-tour="/marques"]', title: 'Ne contacte pas n’importe qui', text: 'Une marque répond mieux à un créateur qui connaît son univers. Mets ★ sur celles qui te parlent vraiment. Pour en garder une dans ton répertoire, appuie sur « + Suivi » : elle passe dans le Suivi avec le statut « À contacter ».' },
+    { sel: '[data-tour="/pipeline"]', title: 'Suivi', text: 'En haut, écris tes messages (premier message, relances, réponse), ou clique sur « Rédiger avec l’IA » : il s’adapte à ton profil. En dessous, tes marques par étape : elles avancent avec les étapes, et tu peux les glisser d’une colonne à l’autre à la main.' },
+    { sel: '[data-tour="/studio"]', title: 'Studio', text: 'Entre le nom de la marque et la longueur voulue, puis remplis chaque partie. « Proposer avec l’IA » te donne des textes à garder ou modifier. « Filmer avec le prompteur » ouvre ta caméra : le texte défile et tu enregistres directement. Si tu préfères ne pas montrer ton visage, choisis « Avatar », flouté ou pixélisé dans le menu Visage.' },
+    { sel: '[data-tour="/resultats"]', title: 'Résultats', text: 'Un résumé de tes revenus en haut, puis tes contrats : clique sur un contrat pour voir le détail et saisir ce que tu as déjà reçu.' },
+    { sel: '[data-tour="/reglages"]', title: 'Réglages', text: 'Ton profil, tes univers, tes notifications et ton compte. Le bouton pour revoir ce tutoriel est ici aussi.' },
   ];
 };
 

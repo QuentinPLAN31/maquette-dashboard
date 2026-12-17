@@ -12,7 +12,8 @@ export default function Home() {
   const [tpl] = useStore('dmTemplate', null);
   const [seen] = useStore('seen', []);
   const [saved] = useStore('saved', []);
-  const [info] = useStore('brandInfo', {});
+  const [info] = useStore('studio', {});
+  const [msgsS] = useStore('msgs', {});
   const [profile] = useStore('profile', null);
   const st = id => status[id] || 'new';
   const count = (...k) => all.filter(b => k.includes(st(b.id))).length;
@@ -20,9 +21,9 @@ export default function Home() {
   const replied = count('replied', 'test', 'client');
   const clips = Object.values(filmed).filter(Boolean).length;
   const S = {
-    themes: mine !== null, tplEdited: tpl !== null, seen: seen.length, saved: saved.length, contacted,
+    themes: mine !== null, tplEdited: tpl !== null || Object.keys(msgsS).length > 0, seen: seen.length, saved: saved.length, contacted,
     followed: count('followup'), replied, test: count('test'), clients: count('client'),
-    briefed: Object.keys(info).length > 0, clips,
+    briefed: Object.values(info).some(x => x && x.clips && Object.values(x.clips).some(a => a.length)), clips,
   };
   const flags = JOURNEY_STEPS.map(s => !!s.done(S));
   const total = flags.length, doneN = flags.filter(Boolean).length;
