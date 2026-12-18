@@ -3,10 +3,13 @@ import { useMemo, useState } from 'react';
 import { useBrands } from '@/lib/useBrands';
 import ClipVideo from '@/components/ClipVideo';
 import { useStore } from '@/lib/useStore';
-import { aiWrite, localClips } from '@/lib/writer';
+import { aiWrite, localClips, TONES } from '@/lib/writer';
+import { SAMPLE_CONTRACTS } from '@/lib/mock';
+import { getVideo } from '@/lib/videoDb';
+import { assemble, download } from '@/lib/assemble';
+import Link from 'next/link';
 import AiIcon from '@/components/AiIcon';
 
-const STYLES = ['Sous-titres jaunes', 'Sous-titres blancs', 'Zoom lent', 'Musique douce', 'Musique rythmée', 'Cadrage serré'];
 const PARTS = [
   ['H', 'Accroches', '5 à 8 secondes', 'La première phrase de ta vidéo. Elle doit donner envie de regarder la suite : parle d’un problème que la personne connaît, pas du produit.'],
   ['C', 'Corps de la vidéo', '20 à 30 secondes', 'Le cœur de la vidéo : une seule idée, expliquée simplement avec tes mots, en phrases courtes.'],
@@ -17,7 +20,12 @@ const slug = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '
 
 export default function Studio() {
   const [all] = useBrands();
-  const [name, setName] = useStore('studioBrand', '');
+  const [contracts] = useStore('contracts', SAMPLE_CONTRACTS);
+  const [name0, setName] = useStore('studioBrand', '');
+  const names = [...new Set(contracts.map(c => c.brand).filter(Boolean))];
+  const name = names.includes(name0) ? name0 : '';
+  const [captions, setCaptions] = useStore('studioCaptions', true);
+  const [mk, setMk] = useState(null);
   const [data, setData] = useStore('studio', {});
   const [filmed, setFilmed] = useStore('filmed', {});
   const [profile] = useStore('profile', null);
@@ -33,11 +41,11 @@ export default function Studio() {
   const key = slug(name);
   const known = all.find(b => slug(b.name) === key);
   const cur = (data[key] || {});
-  const info = { type: (known && known.type) || 'SaaS', pain: '', goal: '', offer: '', ...(cur.info || {}) };
+  const info = { type: (known && known.type) || 'SaaS', tone: 'Décontracté', pain: '', goal: '', offer: '', ...(cur.info || {}) };
   const clips = g => (cur.clips || {})[g] || [];
   const patch = fn => setData(d => { const c = d[key] || {}; return { ...d, [key]: fn(c) }; });
   const setInfo = (k, v) => patch(c => ({ ...c, info: { ...(c.info || {}), [k]: v } }));
-  const brand = { name: name.trim(), ...info };
+  const brand = { name: name.trim(), about: known && known.theme ? 'univers ' + known.theme : '', ...info };
 
   const addClip = (g, text) => {
     const t = text.trim(); if (!t || !key) return;
@@ -68,6 +76,23 @@ export default function Studio() {
     setHint(r.items.length ? '' : g);
     setBusy('');
   };
+  const make = async (ids, n) => {
+    setNote('');
+    try {
+      const parts = [];
+      for (const id of ids) {
+        const blob = await getVideo('clip-' + key + '-' + id);
+        if (!blob) { setNote('Le clip ' + id + ' n’a pas encore de vidéo : filme-le avec le prompteur ou importe le fichier, puis réessaie.'); return false; }
+        parts.push({ blob, text: (clips(id[0]).find(x => x.id === id) || {}).text });
+      }
+      const label = 'Vidéo ' + n + ' en cours d’assemblage…';
+      setMk({ label, p: 0 });
+      const out = await assemble({ parts, captions, onProgress: p => setMk({ label, p }) });
+      download(out, name.replace(/\s+/g, '-') + '-video-' + n + '-' + ids.join('-'));
+      setMk(null); setNote('✓ Vidéo ' + n + ' téléchargée dans le dossier Téléchargements de ton appareil.');
+      return true;
+    } catch (e) { setMk(null); setNote(e && e.message ? e.message : 'L’assemblage a échoué.'); return false; }
+  };
   const use = (g, t) => { addClip(g, t); setProps(p => ({ ...p, [g]: p[g].filter(x => x !== t) })); };
 
   return (
@@ -75,19 +100,25 @@ export default function Studio() {
       <h1>Studio</h1>
       <p className="muted">Tu écris et tu tournes tes clips une seule fois. Les parties s’assemblent toutes seules : chaque nouveau clip crée aussitôt toutes les vidéos associées.</p>
 
+      <div className="stu-tip"><span style={{ fontSize: 22 }}>💡</span><div><b>Inspire-toi, mais reste toi-même.</b> Regarde les vidéos que la marque publie déjà (ton, rythme, humour) pour trouver ton angle. L’IA s’en sert pour proposer des textes dans le style choisi ci-dessous, mais tu peux aussi écrire dans ton propre style : ça marche tout aussi bien.</div></div>
+
       <div className="card">
         <h2>1. Pour quelle marque ?</h2>
         <div className="row">
-          <div><label>Nom de la marque</label>
-            <input list="stu-brands" value={name} onChange={e => { setName(e.target.value); setProps({ H: [], C: [], F: [] }); setNote(''); }} placeholder="Tape un nom ou choisis dans ta liste" />
-            <datalist id="stu-brands">{all.slice(0, 300).map(b => <option key={b.id} value={b.name} />)}</datalist></div>
+          <div><label>Marque (parmi tes contrats)</label>
+            <select value={name} onChange={e => { setName(e.target.value); setProps({ H: [], C: [], F: [] }); setNote(''); }}>
+              <option value="">{names.length ? 'Choisis une marque…' : 'Aucun contrat pour le moment'}</option>
+              {names.map(n => <option key={n} value={n}>{n}</option>)}</select></div>
           <div style={{ flex: '0 0 170px' }}><label>Type</label>
             <select value={info.type} onChange={e => setInfo('type', e.target.value)}><option value="SaaS">SaaS</option><option value="E-com">E-commerce</option></select></div>
-          <div style={{ flex: '0 0 230px' }}><label>Longueur des textes</label>
+          <div style={{ flex: '0 0 190px' }}><label>Style de la marque</label>
+            <select value={info.tone} onChange={e => setInfo('tone', e.target.value)}>{TONES.map(t => <option key={t}>{t}</option>)}</select></div>
+          <div style={{ flex: '0 0 220px' }}><label>Longueur des textes</label>
             <select value={length} onChange={e => setLength(e.target.value)}>{LENGTHS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
         </div>
+        {!names.length && <p className="muted" style={{ margin: '10px 0 0' }}>Le Studio travaille pour les marques avec lesquelles tu as un contrat. <Link href="/resultats" style={{ color: '#2c47f0', fontWeight: 700 }}>Crée d’abord un contrat dans Résultats →</Link></p>}
         <button type="button" className={'stu-toggle' + (more ? ' open' : '')} onClick={() => setMore(m => !m)} aria-expanded={more}>
-          <span><b>Ajouter des détails sur le produit</b><small>Facultatif. Plus tu en dis, plus les propositions de l’IA sont précises.</small></span>
+          <span><b>Ajouter des détails sur le produit</b><small>Facultatif. Plus tu en dis (problème, objectif, offre), plus les propositions de l’IA collent à la marque.</small></span>
           <em>{more ? 'Masquer' : 'Afficher'}<i aria-hidden="true">▾</i></em>
         </button>
         {more && (
@@ -101,7 +132,7 @@ export default function Studio() {
 
       <div className="card">
         <h2>2. Tes parties</h2>
-        {!name.trim() && <p className="muted" style={{ marginTop: 0 }}>Entre le nom de la marque ci-dessus pour commencer. Tu verras ensuite chaque partie à remplir : accroches, corps de la vidéo, appels à l’action.</p>}
+        {!name.trim() && <p className="muted" style={{ marginTop: 0 }}>Choisis une marque ci-dessus pour commencer. Tu verras ensuite chaque partie à remplir : accroches, corps de la vidéo, appels à l’action.</p>}
         {PARTS.map(([g, title, dur, tip]) => (
           <div key={g} className="part stu-part">
             <div className="stu-head">
@@ -110,7 +141,6 @@ export default function Studio() {
               <button className="btn sm ai-btn" disabled={!name.trim() || busy === g} onClick={() => propose(g)}><AiIcon />{busy === g ? 'Rédaction…' : 'Proposer avec l’IA'}</button>
             </div>
 
-            {hint === g && <p className="muted" style={{ margin: '4px 0 10px' }}>Pas assez d’éléments pour proposer un texte. Ouvre « Ajouter des détails sur le produit » en haut (problème, objectif, offre), puis réessaie.</p>}
             {props[g].length > 0 && (
               <div className="stu-props">
                 <small>Propositions : garde celles qui te plaisent, tu pourras les modifier.</small>
@@ -145,20 +175,27 @@ export default function Studio() {
       {name.trim() && (
         <div className="card">
           <h2>3. Tes vidéos</h2>
-          <p style={{ marginTop: 0 }}><b style={{ fontSize: 22 }}>{total}</b> <span className="muted">vidéo{total > 1 ? 's' : ''} générée{total > 1 ? 's' : ''} automatiquement ({counts.H} accroches × {counts.C} corps × {counts.F} appels à l’action)</span></p>
+          <p style={{ marginTop: 0 }}><b style={{ fontSize: 26 }}>{total}</b> <span className="muted">vidéo{total > 1 ? 's' : ''} possible{total > 1 ? 's' : ''} ({counts.H} accroches × {counts.C} corps × {counts.F} appels à l’action)</span></p>
           {note && <div className="msg">{note}</div>}
-          {total === 0 && <p className="muted">Filme (ou coche « filmé ») au moins un clip dans chaque partie : les vidéos apparaissent toutes seules.</p>}
+          {total === 0 && <p className="muted">Filme au moins un clip dans chaque partie : les vidéos apparaissent toutes seules.</p>}
           {total > 0 && <>
-            <p className="muted" style={{ marginTop: 0 }}>Chaque vidéo a ses propres sous-titres, sa musique et son cadrage, pour éviter les contenus identiques.</p>
-            <div className="variants">{variants.slice(0, shown).map(([h, c, f], n) => (
-              <div className="variant" key={h + c + f}>
-                <b>Vidéo {n + 1}</b>
-                <span className="tag">{h}</span> <span className="tag">{c}</span> <span className="tag">{f}</span>
-                <div className="muted" style={{ marginTop: 6 }}>{STYLES[n % STYLES.length]} · {STYLES[(n + 3) % STYLES.length]}</div>
+            <div className="vbar">
+              <span><b>Où vont-elles ?</b> Le bouton assemble les 3 clips en une seule vidéo et la télécharge dans le dossier Téléchargements de cet appareil. Elle n’est envoyée nulle part : tu la publies ensuite toi-même sur TikTok, Instagram ou YouTube.</span>
+              <label><input type="checkbox" checked={captions} onChange={e => setCaptions(e.target.checked)} style={{ width: 'auto' }} /> Sous-titres jaunes (le texte du clip)</label>
+            </div>
+            {mk && <div className="vbar" style={{ background: '#eef2ff' }}><b>{mk.label}</b><div className="cam-bar-prog"><i style={{ width: Math.round(mk.p * 100) + '%' }} /></div><span className="muted">{Math.round(mk.p * 100)} %</span></div>}
+            <div className="vgrid">{variants.slice(0, shown).map(([h, c, f], n) => (
+              <div className="vcard" key={h + c + f}>
+                <div className="vcard-h"><b>Vidéo {n + 1}</b><span>{h} · {c} · {f}</span></div>
+                <div className="vcard-b">
+                  {[['H', h], ['C', c], ['F', f]].map(([g, id]) => (<div className="vpart" key={id}><i className={g}>{g}</i><p>{(clips(g).find(x => x.id === id) || {}).text}</p></div>))}
+                </div>
+                <div className="vcard-f"><small>Montage : {h} puis {c} puis {f}</small>
+                  <button className="btn sm" disabled={!!mk} onClick={() => make([h, c, f], n + 1)}>Assembler et télécharger</button></div>
               </div>))}</div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
               {variants.length > shown && <button className="btn sm ghost" onClick={() => setShown(shown + 24)}>Voir plus ({variants.length - shown} autres)</button>}
-              <button className="btn sm" onClick={() => setNote(`Export lancé : ${total} vidéos prêtes à publier.`)}>Tout exporter</button>
+              <button className="btn sm" disabled={!!mk} onClick={async () => { for (let n = 0; n < variants.length; n++) { const ok = await make(variants[n], n + 1); if (!ok) break; } }}>Tout assembler ({total})</button>
             </div>
           </>}
         </div>
