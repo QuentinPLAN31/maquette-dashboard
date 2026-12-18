@@ -416,3 +416,23 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
   .tabs > *, .bx-tabs > * { white-space: nowrap; flex: 0 0 auto; }
   .app-main h1, main h1 { font-size: 28px; }
 }
+
+@media (max-width: 700px) {
+  .wrap { zoom: .82; }
+  .chap-step { flex-wrap: wrap; gap: 10px 12px; }
+  .chap-step > div { flex: 1 1 calc(100% - 50px) !important; min-width: 0; }
+  .chap-step .btn { margin-left: 38px; }
+  .sv-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .sv-top .btn { align-self: flex-start; }
+  .sv-steps { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sv-step { padding: 10px 12px; gap: 8px; }
+  .sv-step em { display: none; }
+  .sv-step b { font-size: 13.5px; }
+  .welcome { padding: 22px 20px; }
+  .stats { gap: 10px; }
+  .card { padding: 14px; }
+  .sv-edit header { flex-direction: column; align-items: flex-start; }
+  .sv-edit header .msg-delay { margin-left: 0; }
+  textarea { font-size: 16px; }
+}
+@media (max-width: 700px) { .sv-edit textarea { min-height: 170px; } }
