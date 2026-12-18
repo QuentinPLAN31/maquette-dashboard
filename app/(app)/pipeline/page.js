@@ -1,4 +1,5 @@
 'use client';
+import CompanyLogo from '@/components/CompanyLogo';
 import { useState } from 'react';
 import { useBrands } from '@/lib/useBrands';
 import { REPLIES, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
@@ -145,7 +146,7 @@ export default function Suivi() {
               <h3><span>{l}</span><span>{items.length}</span></h3>
               {items.map(b => (
                 <div className="item mv" key={b.id} draggable onDragStart={() => setDragId(b.id)} onDragEnd={() => { setDragId(null); setOverCol(null); }}>
-                  <b>{b.name}</b>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><CompanyLogo brand={b} size={24} /><b>{b.name}</b></span>
                   <small>{b.type} · {b.handle}</small>
                   <small style={{ marginTop: 4 }}>{hint}</small>
                   <select className="mv-sel" aria-label={'Déplacer ' + b.name} value={k} onChange={e => move(b.id, e.target.value)}>

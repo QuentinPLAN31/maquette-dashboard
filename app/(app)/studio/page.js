@@ -45,7 +45,7 @@ export default function Studio() {
   const clips = g => (cur.clips || {})[g] || [];
   const patch = fn => setData(d => { const c = d[key] || {}; return { ...d, [key]: fn(c) }; });
   const setInfo = (k, v) => patch(c => ({ ...c, info: { ...(c.info || {}), [k]: v } }));
-  const brand = { name: name.trim(), about: known && known.theme ? 'univers ' + known.theme : '', ...info };
+  const brand = { name: name.trim(), about: known ? [known.desc, known.theme && 'univers ' + known.theme].filter(Boolean).join(' ; ') : '', ...info };
 
   const addClip = (g, text) => {
     const t = text.trim(); if (!t || !key) return;

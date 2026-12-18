@@ -13,7 +13,7 @@ import CheckoutModal, { preloadWhop } from '@/components/CheckoutModal';
 import { Logo } from '@/components/SiteHeader';
 import './flow.css';
 
-const EMOJI = { Finance: '💶', Productivité: '⚡', Marketing: '📣', Création: '🎨', Beauté: '💄', 'Sport & bien-être': '🏃', Mode: '👗', 'Maison & déco': '🏠', Alimentation: '🍎', Éducation: '🎓' };
+const EMOJI = { Finance: '💶', Productivité: '⚡', Marketing: '📣', Création: '🎨', Beauté: '💄', 'Sport & bien-être': '🏃', Mode: '👗', 'Maison & déco': '🏠', Alimentation: '🍎', Éducation: '🎓', 'IA & automatisation': '🤖', Développeurs: '💻', 'Applis & jeux': '📱' };
 // Hypothèses fictives de la maquette, annoncées comme telles à l’écran.
 const payFor = g => (g < 1000 ? 30 : g < 3000 ? 40 : g < 6000 ? 60 : 80);
 const TIERS = [[300, 'Tes premiers revenus', 'Un excellent palier pour valider la méthode.'], [1000, 'Un vrai complément', 'De quoi payer tes abonnements et tes sorties.'], [2000, 'Un revenu d’appoint solide', 'Le loyer d’un petit appartement, couvert par tes vidéos.'], [4000, 'Un salaire à temps plein', 'Tes vidéos deviennent ton revenu principal.'], [7000, 'Mieux qu’un salaire', 'Un niveau que peu de gens atteignent en quelques mois.'], [10000, 'Très ambitieux', 'Il faudra travailler avec beaucoup de marques et publier presque tous les jours.'], [20000, 'Une vraie entreprise', 'À ce niveau, tu fais tourner plusieurs marques en parallèle, avec un gros volume de vidéos.'], [30000, 'Un objectif d’entrepreneur', 'Très ambitieux : il demande un rythme soutenu, beaucoup de marques et de la régularité.'], [Infinity, '30 000 € et plus', 'Le plafond de l’échelle. Atteignable seulement avec un énorme volume et un vrai réseau de marques.']];

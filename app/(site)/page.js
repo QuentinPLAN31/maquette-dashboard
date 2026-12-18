@@ -20,6 +20,25 @@ const STEP_ICONS = [
 const TP_BODY = 'M12 2.100L14.880 8.640 21.990 9.350 16.660 14.100 12 17.500 7.340 14.100 2.010 9.350 9.120 8.640z';
 const TP_ARM = 'M16.660 14.100L18.190 21.100 12 17.500z';
 
+function MobileFit({ children }) {
+  const ref = useRef(null);
+  const [sc, setSc] = useState(null);
+  useEffect(() => {
+    const fit = () => {
+      if (!ref.current) return;
+      if (window.innerWidth >= 860) { setSc(null); return; }
+      const top = ref.current.getBoundingClientRect().top + window.scrollY;
+      setSc(Math.max(0.36, Math.min(0.8, (window.innerHeight - top - 10) / 640)));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    const id = setTimeout(fit, 350);
+    return () => { window.removeEventListener('resize', fit); clearTimeout(id); };
+  }, []);
+  if (sc === null) return <div ref={ref}>{children}</div>;
+  return <div ref={ref} className="mfit" style={{ height: 640 * sc }}><div style={{ transform: `scale(${sc})`, transformOrigin: 'top center' }}>{children}</div></div>;
+}
+
 function FitPhone() {
   const ref = useRef(null);
   const [sc, setSc] = useState(1);
@@ -73,7 +92,7 @@ export default function Landing() {
           </div>
           )}
           </div>
-          <div className="hero-ph"><Phone3D /></div>
+          <div className="hero-ph"><MobileFit><Phone3D /></MobileFit></div>
         </div>
       </section>
 

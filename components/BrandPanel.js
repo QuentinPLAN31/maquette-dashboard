@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import CompanyLogo from '@/components/CompanyLogo';
+import { useBrands } from '@/lib/useBrands';
 import { useStore } from '@/lib/useStore';
 import { fitFor } from '@/lib/fit';
 
@@ -22,6 +24,8 @@ function urlFor(b, net) {
 }
 
 export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, onOpen }) {
+  const [, , , bmeta] = useBrands();
+  const [mailIn, setMailIn] = useState('');
   const [tplRaw, setTpl] = useStore('dmTemplate', null);
   const tpl = tplRaw || DEFAULT_TPL;
   const [prof] = useStore('profile', null);
@@ -56,14 +60,15 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
     setPending({ net, label });
     setNote(`Message copié. Colle-le dans la conversation avec Ctrl+V (ou ⌘V), envoie-le, puis ferme l’onglet : tu reviens ici.`);
   };
-  const mailParts = () => ({ to: encodeURIComponent(brand.email || ''), su: encodeURIComponent('Vidéo test pour ' + brand.name), body: encodeURIComponent(text) });
+  const addr = brand.emailAddr || (typeof brand.email === 'string' ? brand.email : '');
+  const mailParts = () => ({ to: encodeURIComponent(addr), su: encodeURIComponent('Vidéo test pour ' + brand.name), body: encodeURIComponent(text) });
   const sendEmail = () => {
     const m = mailParts();
     window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${m.to}&su=${m.su}&body=${m.body}`, '_blank', 'noopener');
     setPending({ net: 'email', label: 'Email' });
     setNote('Gmail s’ouvre avec le message prêt. Envoie-le, puis reviens ici pour valider.');
   };
-  const mailtoHref = () => { const m = mailParts(); return `mailto:${brand.email}?subject=${m.su}&body=${m.body}`; };
+  const mailtoHref = () => { const m = mailParts(); return `mailto:${addr}?subject=${m.su}&body=${m.body}`; };
   const confirm = () => {
     markSent(pending.net, pending.label);
     setPending(null);
@@ -88,7 +93,7 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
   return (
     <aside className="drawer" role="dialog" aria-label={`Contacter ${brand.name}`}>
       <div className="drawer-h">
-        <div><h2 style={{ margin: 0 }}>{brand.name}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle} · {brand.theme || '—'} · {brand.type}</div></div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><CompanyLogo brand={brand} size={48} /><div><h2 style={{ margin: 0 }}>{brand.name}{brand.featured && <em className="feat-tag">Partenaire</em>}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle ? brand.handle + ' · ' : ''}{brand.theme || '—'} · {brand.type}</div></div></div>
         <div style={{ display: 'flex', gap: 8 }}>
           {onSave && <button className={'btn sm ghost' + (saved ? ' bp-saved' : '')} onClick={onSave}>{saved ? '★ Enregistrée' : '☆ Enregistrer'}</button>}
           <button className="btn sm ghost" onClick={onClose}>Fermer</button>
@@ -110,14 +115,41 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
         </div>
       )}
 
+      {brand.imported && (
+        <div className="bp-info">
+          {brand.desc && <p>{brand.desc}</p>}
+          <dl>
+            {brand.site && <><dt>Site</dt><dd><a href={'https://' + brand.site} target="_blank" rel="noopener noreferrer">{brand.site}</a></dd></>}
+            {brand.lang && <><dt>Langue</dt><dd>{brand.lang === 'fr' ? 'Français' : brand.lang === 'en' ? 'Anglais' : brand.lang}</dd></>}
+            {brand.votes > 0 && <><dt>Product Hunt</dt><dd>{brand.votes} votes au lancement</dd></>}
+            <dt>Contact</dt><dd>{brand.email ? 'Email' : ''}{brand.email && (brand.socials || []).length ? ' + ' : ''}{(brand.socials || []).join(', ') || (brand.email ? '' : 'à trouver')}</dd>
+          </dl>
+        </div>
+      )}
+      {brand.imported && (
+        <div className="bp-find">
+          <label>Trouver le contact de la marque</label>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {brand.site && <a className="btn sm ghost" href={'https://' + brand.site} target="_blank" rel="noopener noreferrer">Site officiel</a>}
+            {brand.ph && <a className="btn sm ghost" href={'https://www.producthunt.com/products/' + brand.ph} target="_blank" rel="noopener noreferrer">Fiche Product Hunt</a>}
+            <a className="btn sm ghost" href={'https://www.google.com/search?q=' + encodeURIComponent('"' + brand.name + '" contact email')} target="_blank" rel="noopener noreferrer">Chercher son email</a>
+          </div>
+          {!brand.email && (
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <input type="email" value={mailIn} onChange={e => setMailIn(e.target.value)} placeholder="Colle ici l’email trouvé" />
+              <button className="btn sm" disabled={!/.+@.+\..+/.test(mailIn)} onClick={() => { bmeta.setEmail(brand.id, mailIn); setMailIn(''); }}>Enregistrer</button>
+            </div>)}
+        </div>
+      )}
       <label>Contacter par</label>
       <div className="chan">
-        <button className="btn" disabled={!brand.email} onClick={sendEmail}>Email{!brand.email ? ' (non trouvé)' : ''}</button>
+        <button className="btn" disabled={!brand.email} onClick={sendEmail}>Email{!brand.email ? ' (à ajouter ci-dessus)' : ''}</button>
         {NETS.map(([k, l, lim]) => (
-          <button key={k} className="btn ghost" onClick={() => openNet(k, l)}>{l}{best.includes(k) ? ' ★' : ''}<small>{count(k)}/{lim} aujourd’hui</small></button>
+          <button key={k} className="btn ghost" disabled={brand.imported && !(brand.links || {})[k]} onClick={() => openNet(k, l)}>{l}{best.includes(k) ? ' ★' : ''}<small>{brand.imported && !(brand.links || {})[k] ? 'non trouvé' : count(k) + '/' + lim + ' aujourd’hui'}</small></button>
         ))}
       </div>
       <p className="muted" style={{ fontSize: 12.5, margin: '8px 0' }}>★ = canal conseillé pour ce type de marque. Le compteur est un repère prudent pour ne pas envoyer trop de messages d’un coup ; ce n’est pas une règle officielle des réseaux.</p>
+      {addr && <p style={{ fontSize: 13.5, margin: '0 0 6px' }}><b>{addr}</b>{(brand.emails || []).length > 1 && <span className="muted"> · autres : {brand.emails.slice(1).join(', ')}</span>}</p>}
       {brand.email && <p className="muted" style={{ fontSize: 12.5, margin: '0 0 8px' }}>Email : s’ouvre dans Gmail, prêt à envoyer. Pas Gmail ? <a href={mailtoHref()} style={{ color: '#3d5fff', fontWeight: 600 }}>Ouvrir avec ma messagerie</a>.</p>}
 
       {note && <div className="msg" style={{ marginTop: 12 }}>{note}</div>}

@@ -200,7 +200,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 
 /* Page Marques */
 .bx-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
-.bx-bar { display: grid; grid-template-columns: minmax(220px, 1fr) 190px 190px 180px; gap: 10px; margin-bottom: 14px; }
+.bx-bar { display: grid; grid-template-columns: minmax(200px, 1fr) repeat(5, minmax(120px, 160px)); gap: 10px; margin-bottom: 14px; }
 .app-shell .bx-search { padding-left: 16px; }
 .bx-tabs { display: flex; gap: 4px; align-items: center; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
 .bx-tabs button { background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; padding: 12px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
@@ -397,3 +397,22 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .cam-bar-prog { height: 6px; border-radius: 999px; background: #e8ecfb; overflow: hidden; flex: 1; min-width: 120px; } .cam-bar-prog i { display: block; height: 100%; background: linear-gradient(90deg, #2c47f0, #7a5cff); }
 
 .ok-tag { align-self: flex-start; }
+
+.bp-find { background: #f5f7fe; border-radius: 16px; padding: 12px 14px; margin: 4px 0 14px; } .bp-find label { margin-top: 0; }
+
+.bx-logo { flex: none; object-fit: contain; background: #fff; border: 1px solid #e3e7f3; padding: 4px; display: inline-block; }
+.bp-info { background: #fff; border: 1px solid #e3e7f3; border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; font-size: 13.5px; } .bp-info p { margin: 0 0 8px; color: #36406b; } .bp-info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; } .bp-info dt { color: var(--muted); } .bp-info dd { margin: 0; word-break: break-all; } .bp-info a { color: #2c47f0; font-weight: 600; }
+
+.bx-table tr.feat td { background: linear-gradient(90deg, #fff7e0, #fff1f6); } .bx-table tr.feat td:first-child { border-left: 4px solid #f5a524; } .feat-tag { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(135deg, #f5a524, #ff6a88); color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+
+@media (max-width: 760px) {
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .bx-table { min-width: 640px; }
+  .bx-card { padding: 4px 8px 12px !important; }
+  .bx-table td:nth-child(n+5), .bx-table th:nth-child(n+5) { white-space: nowrap; }
+  .bx-name { min-width: 190px; }
+  .tabs, .bx-tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar, .bx-tabs::-webkit-scrollbar { display: none; }
+  .tabs > *, .bx-tabs > * { white-space: nowrap; flex: 0 0 auto; }
+  .app-main h1, main h1 { font-size: 28px; }
+}
