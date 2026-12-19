@@ -140,7 +140,7 @@ export default function Marques() {
       </div>
 
       <div className="bx-tabs" role="tablist">
-        {[['all', 'Toutes'], ['mine', myLabel], ['saved', 'Enregistrées'], ['fresh', 'Pas encore contactées']].map(([k, l]) => (
+        {[['mine', myLabel], ['all', 'Toutes'], ['saved', 'Enregistrées'], ['fresh', 'Pas encore contactées']].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}<em>{counts[k]}</em></button>))}
         <span style={{ flex: 1 }} />
         <button className="bx-link" onClick={() => setEditThemes(true)}>Modifier mes univers</button>
@@ -177,7 +177,7 @@ export default function Marques() {
                 <td>
                   <button className="bx-name" onClick={() => open(b.id)}><CompanyLogo brand={b} /><span><b>{b.name}{b.featured && <em className="feat-tag">★ Choix LookPay</em>}</b><small>{b.sub || b.handle}</small></span></button>
                 </td>
-                <td>{b.theme || '—'}{focus.includes(b.theme) && <span className="bx-mine" title="Dans tes univers">★</span>}</td>
+                <td>{b.theme || '—'}</td>
                 <td><span className="tag">{b.type}</span></td>
                 <td style={{ minWidth: 120 }}><div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><div className="bar" style={{ flex: 1 }}><i style={{ width: b.score + '%' }} /></div><b>{b.score}</b></div></td>
                 <td className={b.email ? 'okc' : 'muted'} style={{ fontSize: 13 }}>{b.email ? 'Email' + ((b.socials || []).length ? ' + ' + b.socials.length + ' réseau' + (b.socials.length > 1 ? 'x' : '') : '') : (b.socials || []).length ? b.socials.join(', ') : 'À trouver'}</td>
