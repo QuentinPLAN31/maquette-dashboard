@@ -8,6 +8,15 @@ import BrandPanel from '@/components/BrandPanel';
 
 const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const LABELS = { new: 'Nouvelle', todo: 'À contacter', contacted: 'Envoyé', followup: 'Relancée', replied: 'A répondu', test: 'Vidéo test', client: 'Contrat', archived: 'Archivée' };
+const B2B = /\b(b2b|saas|teams?|enterprises?|api|apis|developers?|devs?|sales|crm|workflow|workflows|agents?|agencies|agency|startups?|founders?|engineers?|infrastructure|devops|compliance|analytics|recruit\w*|hiring|marketers?|businesses|companies|customer support|lead gen\w*|outbound|seo|automation|platform for|no-code|open[- ]source|sdk|cloud|security|leads?|funnels?|shopify|investors?|screener|software|platform|build|ship|deploy|dashboard|ecommerce|e-commerce|merchants?|stores?|brands?|creators?|influencers?|ads?|content|publish\\w*|billing|invoice\\w*|payments?|saas|dev|ios and android|mac|llm|ai agents?|prompts?|data|tokens?|credits?|models?|bots?|chatbots?|extension|plugin|integration\\w*|app review|tech pack)\b/i;
+const CONSO_THEMES = ['Alimentation', 'Beauté', 'Mode', 'Sport & bien-être', 'Maison & déco'];
+const CONSO_WORDS = /\b(money|earn|cash|side hustle|savings?|budget|invest\w*|recipes?|food|meal|cook\w*|fitness|workout|health|sleep|habit|travel|dating|fashion|beauty|skin\w*|home|kids|parents?|pets?|students?|learn\w*|language|game|games|photo|music|personal|your life|daily|diet)\b/i;
+const isConsumer = b => {
+  const t = (b.desc || '') + ' ' + (b.name || '');
+  if (b.type === 'E-com') return !B2B.test(t);
+  if (B2B.test(t)) return false;
+  return CONSO_THEMES.includes(b.theme) || CONSO_WORDS.test(t);
+};
 const SORTS = { score: 'Potentiel', name: 'Nom (A-Z)', theme: 'Univers' };
 
 function Star({ on, onClick }) {
@@ -41,7 +50,9 @@ export default function Marques() {
   const [pick, setPick] = useState([]);
   const [add, setAdd] = useState({ type: 'SaaS', email: '' });
   const st = id => status[id] || 'new';
-  const focus = mine && mine.length ? mine : GENERAL;
+  const hasMine = !!(mine && mine.length);
+  const focus = hasMine ? mine : GENERAL;
+  const inFocus = b => hasMine ? focus.includes(b.theme) : isConsumer(b);
   const myLabel = mine && mine.length ? 'Mes univers' : 'Conseillées';
 
   useEffect(() => { if (themesReady && mine === null) setEditThemes(true); }, [themesReady, mine]);
@@ -62,14 +73,14 @@ export default function Marques() {
   }, [all, q, type, theme, contact, lang]);
   const counts = {
     all: base.length,
-    mine: base.filter(b => focus.includes(b.theme)).length,
+    mine: base.filter(inFocus).length,
     saved: base.filter(b => saved.includes(b.id)).length,
     fresh: base.filter(b => st(b.id) === 'new').length,
   };
   const list = useMemo(() => base
-    .filter(b => tab === 'all' || (tab === 'mine' && focus.includes(b.theme)) || (tab === 'saved' && saved.includes(b.id)) || (tab === 'fresh' && (st(b.id) === 'new' || st(b.id) === 'todo')))
+    .filter(b => tab === 'all' || (tab === 'mine' && inFocus(b)) || (tab === 'saved' && saved.includes(b.id)) || (tab === 'fresh' && (st(b.id) === 'new' || st(b.id) === 'todo')))
     .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (sort === 'name' ? a.name.localeCompare(b.name) : sort === 'theme' ? (a.theme || '').localeCompare(b.theme || '') || b.score - a.score : b.score - a.score)),
-  [base, tab, sort, saved, status, mine]); // eslint-disable-line react-hooks/exhaustive-deps
+  [base, tab, sort, saved, status, mine, hasMine]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = id => { const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); setSel(n); };
   const isOpen = id => st(id) === 'new' || st(id) === 'todo';
@@ -164,7 +175,7 @@ export default function Marques() {
                 <td><input type="checkbox" disabled={!isOpen(b.id)} checked={sel.has(b.id)} onChange={() => toggle(b.id)} aria-label={`Sélectionner ${b.name}`} /></td>
                 <td><Star on={saved.includes(b.id)} onClick={() => toggleSave(b.id)} /></td>
                 <td>
-                  <button className="bx-name" onClick={() => open(b.id)}><CompanyLogo brand={b} /><span><b>{b.name}{b.featured && <em className="feat-tag">Partenaire</em>}</b><small>{b.sub || b.handle}</small></span></button>
+                  <button className="bx-name" onClick={() => open(b.id)}><CompanyLogo brand={b} /><span><b>{b.name}{b.featured && <em className="feat-tag">★ Choix LookPay</em>}</b><small>{b.sub || b.handle}</small></span></button>
                 </td>
                 <td>{b.theme || '—'}{focus.includes(b.theme) && <span className="bx-mine" title="Dans tes univers">★</span>}</td>
                 <td><span className="tag">{b.type}</span></td>

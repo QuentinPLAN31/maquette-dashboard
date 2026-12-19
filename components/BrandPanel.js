@@ -93,10 +93,10 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
   return (
     <aside className="drawer" role="dialog" aria-label={`Contacter ${brand.name}`}>
       <div className="drawer-h">
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><CompanyLogo brand={brand} size={48} /><div><h2 style={{ margin: 0 }}>{brand.name}{brand.featured && <em className="feat-tag">Partenaire</em>}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle ? brand.handle + ' · ' : ''}{brand.theme || '—'} · {brand.type}</div></div></div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><CompanyLogo brand={brand} size={48} /><div><h2 style={{ margin: 0 }}>{brand.name}{brand.featured && <em className="feat-tag">★ Choix LookPay</em>}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle ? brand.handle + ' · ' : ''}{brand.theme || '—'} · {brand.type}</div></div></div>
         <div style={{ display: 'flex', gap: 8 }}>
-          {onSave && <button className={'btn sm ghost' + (saved ? ' bp-saved' : '')} onClick={onSave}>{saved ? '★ Enregistrée' : '☆ Enregistrer'}</button>}
-          <button className="btn sm ghost" onClick={onClose}>Fermer</button>
+          {onSave && <button className={'bp-save' + (saved ? ' on' : '')} onClick={onSave}>{saved ? '★ Enregistrée' : '☆ Enregistrer'}</button>}
+          <button className="bp-x" onClick={onClose} aria-label="Fermer" title="Fermer">✕</button>
         </div>
       </div>
       {done.length > 0 && <p className="okc" style={{ margin: '8px 0' }}>Déjà contactée : {done.join(', ')}</p>}

@@ -476,3 +476,28 @@ html, body { overflow-x: clip; }
   #questions::after { width: 260px; height: 220px; right: -100px; top: 12%; filter: blur(30px); }
   .how, #questions, .testi { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%); }
 }
+
+/* ===== Mobile : bannière + hero (version finale) ===== */
+@media (max-width: 700px) {
+  .s-head .s-in { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 8px !important; height: 56px !important; padding: 0 12px !important; }
+  .s-head .logo { flex: none; display: inline-flex; align-items: center; height: 36px; }
+  .s-head .logo svg, .s-head .logo img { height: 24px !important; width: auto !important; }
+  .s-head .s-nav { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 6px !important; margin-left: auto !important; flex: none; }
+  .s-head .s-space, .s-head .lang-b { width: 36px !important; height: 36px !important; padding: 0 !important; border-radius: 50% !important; display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; }
+  .s-head .lang-b .lc, .s-head .lang-b .car { display: none !important; }
+  .s-head .lang-b .fl { font-size: 18px; line-height: 1; }
+  .s-head .lang { position: relative; flex: none; }
+  .s-head .lang-m { right: 0; left: auto; }
+  .s-head .s-in > .btn.sm { flex: none; height: 36px !important; padding: 0 12px !important; font-size: 12.5px !important; white-space: nowrap; display: inline-flex; align-items: center; margin: 0 !important; }
+  .hero2 { padding-top: 70px !important; }
+  .hero2 h1 { font-size: clamp(27px, 7.8vw, 32px) !important; line-height: 1.08 !important; margin: 0 0 8px !important; }
+  .hero2 .sub { font-size: 14px !important; margin: 0 0 12px !important; }
+  .hero2 .btn.big { padding: 12px 22px !important; font-size: 15px !important; }
+  .rating { flex-wrap: nowrap !important; gap: 8px !important; margin: 10px auto 6px !important; padding: 7px 12px; border-radius: 999px; width: max-content; max-width: 100%; justify-content: center; white-space: nowrap; transform: none !important; }
+  .rating .tpimg img, .rating .tpfull { height: 17px !important; width: auto !important; }
+  .rating .score { font-size: 13px !important; }
+  .rating .sep.dark { height: 14px !important; }
+  .rating .rlab { font-size: 11.5px !important; gap: 4px !important; white-space: nowrap; }
+  .rating .rlab svg { width: 14px !important; height: 14px !important; }
+}
+@media (max-width: 700px) { .rating .tpimg { width: 100px !important; height: 19px !important; flex: none; } .rating .tpimg img { height: 100% !important; width: 100% !important; } }

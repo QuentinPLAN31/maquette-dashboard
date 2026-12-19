@@ -436,3 +436,9 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
   textarea { font-size: 16px; }
 }
 @media (max-width: 700px) { .sv-edit textarea { min-height: 170px; } }
+
+.bp-x { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #e5483b; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px -8px rgba(229,72,59,.8); flex: none; }
+.bp-x:hover { background: #cf3a2e; }
+.bp-save { border: 0; cursor: pointer; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #5b7bff, #1d3fd6); box-shadow: 0 10px 22px -10px rgba(29,63,214,.8); white-space: nowrap; }
+.bp-save.on { background: linear-gradient(135deg, #ffb94d, #f5861f); box-shadow: 0 10px 22px -10px rgba(245,134,31,.8); }
+.feat-tag { background: linear-gradient(135deg, #ffb200, #ff6a3d) !important; color: #fff !important; }
