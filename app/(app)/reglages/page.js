@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore, resetStore } from '@/lib/useStore';
+import { flush } from '@/lib/sync';
 import { supabase, authError } from '@/lib/supabase';
 import { THEMES } from '@/lib/mock';
 import { CONTACT_EMAIL } from '@/lib/config';
@@ -42,14 +43,14 @@ export default function Reglages() {
     const { error } = await supabase().auth.updateUser({ password: pw });
     if (error) say(authError(error)); else { say('Mot de passe modifié.'); setPw(''); }
   };
-  const logout = async () => { await supabase().auth.signOut(); router.replace('/connexion'); };
+  const logout = async () => { await flush(); await supabase().auth.signOut(); router.replace('/connexion'); };
   const exportData = () => {
     const out = {};
-    try { Object.keys(localStorage).filter(k => k.startsWith('mq-')).forEach(k => { out[k.slice(3)] = JSON.parse(localStorage.getItem(k)); }); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => k.startsWith('mq-') && k !== 'mq-uid').forEach(k => { out[k.slice(3)] = JSON.parse(localStorage.getItem(k)); }); } catch (e) {}
     const url = URL.createObjectURL(new Blob([JSON.stringify({ email, data: out }, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = 'lookpay-mes-donnees.json'; a.click(); URL.revokeObjectURL(url);
   };
-  const reset = () => { if (window.confirm('Effacer ton suivi (statuts, enregistrées, clips filmés) sur cet appareil ?')) { resetStore(); window.location.reload(); } };
+  const reset = () => { if (window.confirm('Effacer ton suivi (statuts, enregistrées, clips filmés) sur cet appareil ?')) { resetStore().then(() => window.location.reload()); } };
   const name = prof.name || prof.first || '';
 
   return (
