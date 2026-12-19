@@ -175,7 +175,7 @@ export default function Marques() {
                 <td><input type="checkbox" disabled={!isOpen(b.id)} checked={sel.has(b.id)} onChange={() => toggle(b.id)} aria-label={`Sélectionner ${b.name}`} /></td>
                 <td><Star on={saved.includes(b.id)} onClick={() => toggleSave(b.id)} /></td>
                 <td>
-                  <button className="bx-name" onClick={() => open(b.id)}><CompanyLogo brand={b} /><span><b>{b.name}{b.featured && <em className="feat-tag">★ Choix LookPay</em>}</b><small>{b.sub || b.handle}</small></span></button>
+                  <button className="bx-name" onClick={() => open(b.id)}><CompanyLogo brand={b} /><span><b>{b.name}{b.featured && <em className="feat-tag">★ Recommandé</em>}</b><small>{b.sub || b.handle}</small></span></button>
                 </td>
                 <td>{b.theme || '—'}</td>
                 <td><span className="tag">{b.type}</span></td>
@@ -200,7 +200,7 @@ export default function Marques() {
           <button className="btn" onClick={send}>Contacter la sélection</button>
         </div>
       )}
-      {openId && all.find(b => b.id === openId) && <BrandPanel brand={all.find(b => b.id === openId)} list={queue ? queue.map(id => all.find(b => b.id === id)).filter(Boolean) : list} mine={mine} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onClose={() => { setOpenId(null); setQueue(null); }} onOpen={open} />}
+      {openId && all.find(b => b.id === openId) && <BrandPanel rafale={!!queue} brand={all.find(b => b.id === openId)} list={queue ? queue.map(id => all.find(b => b.id === id)).filter(Boolean) : list} mine={mine} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onClose={() => { setOpenId(null); setQueue(null); }} onOpen={open} />}
     </>
   );
 }

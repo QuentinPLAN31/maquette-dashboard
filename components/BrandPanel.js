@@ -23,7 +23,7 @@ function urlFor(b, net) {
   return { instagram: `https://www.instagram.com/${h}/`, tiktok: `https://www.tiktok.com/@${h}`, linkedin: `https://www.linkedin.com/company/${slug(b.name)}/`, x: `https://x.com/${h}` }[net];
 }
 
-export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, onOpen }) {
+export default function BrandPanel({ brand, list, rafale, mine, saved, onSave, onClose, onOpen }) {
   const [, , , bmeta] = useBrands();
   const [mailIn, setMailIn] = useState('');
   const [tplRaw, setTpl] = useStore('dmTemplate', null);
@@ -38,6 +38,7 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
   const [editTpl, setEditTpl] = useState(false);
   const pendingRef = useRef(null);
   pendingRef.current = pending;
+  const quickRef = useRef(null);
 
   const firstName = (prof && (prof.first || prof.name)) || '';
   const base = useMemo(() => fillMsg(tpl, brand, firstName), [tpl, brand, firstName]);
@@ -83,17 +84,20 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
     return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f); };
   }, []);
   useEffect(() => {
-    const k = e => { if (e.key === 'Enter' && pendingRef.current && !['TEXTAREA', 'INPUT'].includes(document.activeElement?.tagName)) confirm(); if (e.key === 'Escape') onClose(); };
+    const k = e => { if (e.key === 'Enter' && !['TEXTAREA', 'INPUT', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) { if (pendingRef.current) confirm(); else if (quickRef.current) quickRef.current(); } if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   const done = chan[brand.id] || [];
+  const quickNet = (() => { if (addr) return { k: 'email', l: 'Email' }; const n = NETS.find(([k]) => (brand.links || {})[k]); return n ? { k: n[0], l: n[1] } : null; })();
+  const quick = () => { if (!quickNet) return; if (quickNet.k === 'email') sendEmail(); else openNet(quickNet.k, quickNet.l); };
+  quickRef.current = quick;
 
   return (
     <aside className="drawer" role="dialog" aria-label={`Contacter ${brand.name}`}>
       <div className="drawer-h">
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><CompanyLogo brand={brand} size={48} /><div><h2 style={{ margin: 0 }}>{brand.name}{brand.featured && <em className="feat-tag">★ Choix LookPay</em>}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle ? brand.handle + ' · ' : ''}{brand.theme || '—'} · {brand.type}</div></div></div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><CompanyLogo brand={brand} size={48} /><div><h2 style={{ margin: 0 }}>{brand.name}{brand.featured && <em className="feat-tag">★ Recommandé</em>}</h2><div className="muted" style={{ fontSize: 13 }}>{brand.handle ? brand.handle + ' · ' : ''}{brand.theme || '—'} · {brand.type}</div></div></div>
         <div style={{ display: 'flex', gap: 8 }}>
           {onSave && <button className={'bp-save' + (saved ? ' on' : '')} onClick={onSave}>{saved ? '★ Enregistrée' : '☆ Enregistrer'}</button>}
           <button className="bp-x" onClick={onClose} aria-label="Fermer" title="Fermer">✕</button>
@@ -104,6 +108,14 @@ export default function BrandPanel({ brand, list, mine, saved, onSave, onClose, 
         <div className={'bp-fit' + (f.match ? ' good' : '')}><b>{f.title}</b><p>{f.text}</p></div>
       ); })()}
 
+      {rafale && list.length > 1 && (
+        <div className="rafale">
+          <div className="rafale-bar"><i style={{ width: ((idx + 1) / list.length * 100) + '%' }} /></div>
+          <b>Mode rafale · {idx + 1} / {list.length}</b>
+          <span>Entrée = envoyer, puis Entrée = valider et passer à la suivante</span>
+          <button className="btn rafale-go" disabled={!quickNet || !!pending} onClick={quick}>{quickNet ? 'Envoyer par ' + quickNet.l + ' ↵' : 'Aucun contact trouvé'}</button>
+        </div>
+      )}
       <label>Message (modifiable avant l’envoi)</label>
       <textarea value={text} onChange={e => setText(e.target.value)} style={{ minHeight: 120 }} />
       <p style={{ margin: '6px 0 12px' }}><button className="btn sm ghost" onClick={() => setEditTpl(!editTpl)}>{editTpl ? 'Masquer le modèle' : 'Modifier le modèle commun'}</button></p>
