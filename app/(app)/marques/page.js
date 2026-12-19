@@ -52,11 +52,11 @@ export default function Marques() {
   const st = id => status[id] || 'new';
   const hasMine = !!(mine && mine.length);
   const focus = hasMine ? mine : GENERAL;
-  const inFocus = b => hasMine ? focus.includes(b.theme) : isConsumer(b);
+  const inFocus = b => b.featured || (hasMine ? focus.includes(b.theme) : isConsumer(b));
   const myLabel = mine && mine.length ? 'Mes univers' : 'Conseillées';
 
   useEffect(() => { if (themesReady && mine === null) setEditThemes(true); }, [themesReady, mine]);
-  useEffect(() => { if (themesReady && mine && mine.length) setTab('mine'); }, [themesReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (themesReady) setTab('mine'); }, [themesReady]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setShown(60); }, [tab, theme, type, q, sort, contact, lang]);
   useEffect(() => { if (editThemes) setPick(mine || []); }, [editThemes]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = id => { setOpenId(id); setSeen(s => (s.includes(id) ? s : [...s, id])); };

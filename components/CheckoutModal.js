@@ -24,9 +24,15 @@ export default function CheckoutModal({ plan, email, onClose }) {
   useEffect(() => {
     const k = e => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', k);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = prev; };
+    const b = document.body, h = document.documentElement;
+    const y = window.scrollY;
+    const prev = { pos: b.style.position, top: b.style.top, w: b.style.width, ov: b.style.overflow, hov: h.style.overflow };
+    b.style.position = 'fixed'; b.style.top = '-' + y + 'px'; b.style.width = '100%'; b.style.overflow = 'hidden'; h.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', k);
+      b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; b.style.overflow = prev.ov; h.style.overflow = prev.hov;
+      window.scrollTo(0, y);
+    };
   }, [onClose]);
   const price = String(plan.price).replace('.', ',') + ',00 €';
   if (!mounted) return null;

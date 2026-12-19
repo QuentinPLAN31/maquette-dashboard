@@ -501,3 +501,14 @@ html, body { overflow-x: clip; }
   .rating .rlab svg { width: 14px !important; height: 14px !important; }
 }
 @media (max-width: 700px) { .rating .tpimg { width: 100px !important; height: 19px !important; flex: none; } .rating .tpimg img { height: 100% !important; width: 100% !important; } }
+
+.s-login { display: none !important; }
+@media (max-width: 700px) {
+  .s-head .s-in { position: relative; justify-content: space-between; }
+  .s-head .s-nav { display: contents !important; }
+  .s-head .s-space, .s-head .s-cta { display: none !important; }
+  .s-head .lang { order: 1; }
+  .s-head .logo { order: 2; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 40px; z-index: 2; }
+  .s-head .logo svg, .s-head .logo img { height: 31px !important; }
+  .s-head .s-login { order: 3; display: inline-flex !important; margin-left: auto !important; height: 36px !important; padding: 0 14px !important; font-size: 13px !important; align-items: center; flex: none; white-space: nowrap; }
+}

@@ -400,3 +400,6 @@ body:has(.flow-page) { background: #0a0b0f; }
 .fpay-cgv span, .fpay-cgv a { font-weight: 400; }
 .fguar b.fg-sent, .fguar.big b { font-size: 16.5px; line-height: 1.4; }
 .fguar p a { font-size: 14px; }
+
+.fmodal { height: 100vh; height: 100dvh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+@media (max-width: 700px) { .fmodal { padding: 12px 10px; } .fmodal-in.pay { margin-bottom: 24px; } }

@@ -55,7 +55,8 @@ export default function SiteHeader() {
           <Link href="/connexion" className="s-space"><span className="s-space-t">{t.space}</span><svg className="s-space-i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.200-4 4.200-6 8-6s6.800 2 8 6" /></svg></Link>
           <LangPicker />
         </nav>
-        <Link href="/onboarding" className={'btn sm' + (over ? ' white' : '')}>{t.cta}</Link>
+        <Link href="/onboarding" className={'btn sm s-cta' + (over ? ' white' : '')}>{t.cta}</Link>
+        <Link href="/connexion" className={'btn sm s-login' + (over ? ' white' : '')}>{t.login}</Link>
       </div>
     </header>
   );

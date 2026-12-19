@@ -442,3 +442,6 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .bp-save { border: 0; cursor: pointer; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #5b7bff, #1d3fd6); box-shadow: 0 10px 22px -10px rgba(29,63,214,.8); white-space: nowrap; }
 .bp-save.on { background: linear-gradient(135deg, #ffb94d, #f5861f); box-shadow: 0 10px 22px -10px rgba(245,134,31,.8); }
 .feat-tag { background: linear-gradient(135deg, #ffb200, #ff6a3d) !important; color: #fff !important; }
+.bx-table tr.feat td { background: linear-gradient(90deg, #ffe7a8, #ffd0dc 55%, #e2d6ff) !important; }
+.bx-table tr.feat .bx-name b { color: #8a3b00; }
+.feat-tag { white-space: nowrap; display: inline-block; margin: 3px 0 0 0; padding: 2px 8px; border-radius: 999px; }
