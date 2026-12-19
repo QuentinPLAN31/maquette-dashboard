@@ -50,7 +50,7 @@ export default function Prompter({ text, title, onClose, onRecorded }) {
     (async () => {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1920 } }, audio: true });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
         if (dead) { s.getTracks().forEach(t => t.stop()); return; }
         stream.current = s;
         if (vid.current) { vid.current.srcObject = s; vid.current.play().catch(() => {}); }
@@ -65,8 +65,16 @@ export default function Prompter({ text, title, onClose, onRecorded }) {
 
   useEffect(() => {
     if (!scroll) return;
-    const t = setInterval(() => { if (box.current) box.current.scrollTop += speed; }, 30);
-    return () => clearInterval(t);
+    let raf, last = 0, pos = box.current ? box.current.scrollTop : 0;
+    const loop = ts => {
+      if (!last) last = ts;
+      const dt = Math.min(64, ts - last); last = ts;
+      const el = box.current;
+      if (el) { pos += speed * 55 * dt / 1000; el.scrollTop = pos; if (el.scrollTop < pos - 2) pos = el.scrollTop; }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
   }, [scroll, speed]);
 
   useEffect(() => {

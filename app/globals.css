@@ -458,3 +458,18 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .bx-table tr.bx-feat .bar { background: rgba(255,255,255,.3); }
 .bx-table tr.bx-feat .bar i { background: #fff; }
 .bx-table tr.bx-feat .btn { background: #fff; }
+
+.bx-table tbody tr { height: 84px; }
+.bx-table .bx-name small, .bx-table .bx-name span small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 460px; }
+.bx-table tr.bx-feat + tr.bx-feat td { box-shadow: inset 0 4px 0 #fff; }
+.bx-table tr.bx-feat:has(+ tr.bx-feat) td { box-shadow: inset 0 -4px 0 #fff; }
+.bx-table tr.bx-feat td:first-child { border-radius: 16px 0 0 16px !important; } .bx-table tr.bx-feat td:last-child { border-radius: 0 16px 16px 0 !important; }
+.ctc-top .bx-logo, .ctc-top .bx-av { flex: none; }
+.ctc { min-height: 250px; }
+.ctc-top { align-items: center; }
+.ctc-n { min-width: 0; flex: 1; }
+.ctc-n b, .ctc-n small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-st { flex: none; }
+
+.cam-v { object-fit: cover; }
+@media (orientation: landscape) and (min-width: 700px) { .overlay.cam .cam-v { object-fit: contain; background: #05070f; } }

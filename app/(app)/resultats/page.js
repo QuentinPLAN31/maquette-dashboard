@@ -2,6 +2,8 @@
 import { useMemo, useState } from 'react';
 import { VIDEOS, BRANDS, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
+import { useBrands } from '@/lib/useBrands';
+import CompanyLogo from '@/components/CompanyLogo';
 
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
 const eur = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -15,6 +17,9 @@ const ICONS = {
 };
 
 export default function Resultats() {
+  const [allBrands] = useBrands();
+  const byName = useMemo(() => new Map(allBrands.map(b => [String(b.name).toLowerCase(), b])), [allBrands]);
+  const brandOf = n => byName.get(String(n).toLowerCase()) || { name: n };
   const [list, setList] = useStore('contracts', SAMPLE_CONTRACTS);
   const [vids, setVids] = useStore('videos', VIDEOS);
   const [studio] = useStore('studio', {});
@@ -90,7 +95,7 @@ export default function Resultats() {
           const st = stateOf(c); const pct = c.gained > 0 ? Math.min(100, Math.round((c.paid / c.gained) * 100)) : 0;
           return (
             <button className={'ctc' + (openId === c.id ? ' on' : '')} key={c.id} onClick={() => setOpenId(c.id)}>
-              <span className="ctc-top"><i className="bx-av">{c.brand[0]}</i><span className="ctc-n"><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></span><span className={'ct-st ' + st[0]}>{st[1]}</span></span>
+              <span className="ctc-top"><CompanyLogo brand={brandOf(c.brand)} size={40} /><span className="ctc-n"><b>{c.brand}</b><small>{c.amount} {MODELS[c.model]}</small></span><span className={'ct-st ' + st[0]}>{st[1]}</span></span>
               <span className="ctc-amt"><b>{c.videos ? eur(c.gained) : '—'}</b><small>générés</small></span>
               <span className="ctc-bar"><i style={{ width: pct + '%' }} /></span>
               <span className="ctc-foot"><span>{eur(c.paid)} reçus</span><span>{c.videos} vidéo{c.videos > 1 ? 's' : ''}</span></span>
@@ -102,7 +107,7 @@ export default function Resultats() {
       {cur && (
         <aside className="drawer ct-drawer" role="dialog" aria-label={'Contrat ' + cur.brand}>
           <div className="drawer-h">
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><i className="bx-av">{cur.brand[0]}</i><div><h2 style={{ margin: 0 }}>{cur.brand}</h2><span className={'ct-st ' + stateOf(cur)[0]}>{stateOf(cur)[1]}</span></div></div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><CompanyLogo brand={brandOf(cur.brand)} size={44} /><div><h2 style={{ margin: 0 }}>{cur.brand}</h2><span className={'ct-st ' + stateOf(cur)[0]}>{stateOf(cur)[1]}</span></div></div>
             <button className="btn sm ghost" onClick={() => setOpenId(null)}>Fermer</button>
           </div>
           <section className="cd-sec">
