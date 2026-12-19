@@ -446,3 +446,15 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .bx-table tr.bx-feat .bx-name b { color: #8a3b00; }
 .feat-tag { white-space: nowrap; display: inline-block; margin: 3px 0 0 0; padding: 2px 8px; border-radius: 999px; }
 .bx-name b .feat-tag { margin-left: 8px; }
+.bx-table tr.bx-feat { background: linear-gradient(90deg, #5b7bff 0%, #a78bfa 55%, #ff9a7a 100%); }
+.bx-table tr.bx-feat td { background: transparent !important; border-left: 0 !important; color: #fff; border-bottom-color: transparent; }
+.bx-table tr.bx-feat td:first-child { border-radius: 16px 0 0 16px; }
+.bx-table tr.bx-feat td:last-child { border-radius: 0 16px 16px 0; }
+.bx-table tr.bx-feat .bx-name b { color: #fff; }
+.bx-table tr.bx-feat .bx-name small, .bx-table tr.bx-feat .muted { color: rgba(255,255,255,.9); }
+.bx-table tr.bx-feat .okc { color: #fff; font-weight: 700; }
+.bx-table tr.bx-feat .feat-tag { background: #fff !important; color: #c2410c !important; }
+.bx-table tr.bx-feat .tag, .bx-table tr.bx-feat .bx-st { background: rgba(255,255,255,.25); color: #fff; }
+.bx-table tr.bx-feat .bar { background: rgba(255,255,255,.3); }
+.bx-table tr.bx-feat .bar i { background: #fff; }
+.bx-table tr.bx-feat .btn { background: #fff; }
