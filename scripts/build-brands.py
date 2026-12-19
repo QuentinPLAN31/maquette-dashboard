@@ -14,7 +14,7 @@ KW = [
  ('Finance', r'\b(financ|invoice|invoicing|payment|bank|accounting|bookkeeping|budget|tax|crypto|invest|trading|loan|fintech|expense|payroll|insurance)'),
  ('Beauté', r'\b(beauty|skincare|skin care|makeup|cosmetic|hair|nail)'),
  ('Mode', r'\b(fashion|clothing|clothes|outfit|wardrobe|sneaker|jewelry|apparel)'),
- ('Sport & bien-être', r'\b(fitness|workout|gym|yoga|meditation|sleep|wellness|health|nutrition|running|mental|therapy|sport|diet)'),
+ ('Sport & bien-être', r'\b(fitness|workout|gym|yoga|meditation|sleep|wellness|health|nutrition|runner|marathon|jogging|mental health|mental fitness|therapy|sport|diet)'),
  ('Alimentation', r'\b(recipe|meal|cooking|restaurant|coffee|food|grocery|kitchen|wine|tea)\b'),
  ('Maison & déco', r'\b(furniture|interior|home decor|garden|smart home|real estate|apartment|rental|decor)'),
  ('Éducation', r'\b(learn|study|course|education|language learning|school|student|teacher|tutor|quiz|flashcard|exam|lesson)'),

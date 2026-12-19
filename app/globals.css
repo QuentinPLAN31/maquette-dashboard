@@ -403,7 +403,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .bx-logo { flex: none; object-fit: contain; background: #fff; border: 1px solid #e3e7f3; padding: 4px; display: inline-block; }
 .bp-info { background: #fff; border: 1px solid #e3e7f3; border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; font-size: 13.5px; } .bp-info p { margin: 0 0 8px; color: #36406b; } .bp-info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; } .bp-info dt { color: var(--muted); } .bp-info dd { margin: 0; word-break: break-all; } .bp-info a { color: #2c47f0; font-weight: 600; }
 
-.bx-table tr.feat td { background: linear-gradient(90deg, #fff7e0, #fff1f6); } .bx-table tr.feat td:first-child { border-left: 4px solid #f5a524; } .feat-tag { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(135deg, #f5a524, #ff6a88); color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.bx-table tr.bx-feat td { background: linear-gradient(90deg, #fff7e0, #fff1f6); } .bx-table tr.bx-feat td:first-child { border-left: 4px solid #f5a524; } .feat-tag { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(135deg, #f5a524, #ff6a88); color: #fff; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
 
 @media (max-width: 760px) {
   .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
@@ -442,6 +442,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .bp-save { border: 0; cursor: pointer; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #5b7bff, #1d3fd6); box-shadow: 0 10px 22px -10px rgba(29,63,214,.8); white-space: nowrap; }
 .bp-save.on { background: linear-gradient(135deg, #ffb94d, #f5861f); box-shadow: 0 10px 22px -10px rgba(245,134,31,.8); }
 .feat-tag { background: linear-gradient(135deg, #ffb200, #ff6a3d) !important; color: #fff !important; }
-.bx-table tr.feat td { background: linear-gradient(90deg, #ffe7a8, #ffd0dc 55%, #e2d6ff) !important; }
-.bx-table tr.feat .bx-name b { color: #8a3b00; }
+.bx-table tr.bx-feat td { background: linear-gradient(90deg, #ffe7a8, #ffd0dc 55%, #e2d6ff) !important; }
+.bx-table tr.bx-feat .bx-name b { color: #8a3b00; }
 .feat-tag { white-space: nowrap; display: inline-block; margin: 3px 0 0 0; padding: 2px 8px; border-radius: 999px; }
+.bx-name b .feat-tag { margin-left: 8px; }

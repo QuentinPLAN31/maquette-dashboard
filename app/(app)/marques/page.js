@@ -53,7 +53,7 @@ export default function Marques() {
   const hasMine = !!(mine && mine.length);
   const focus = hasMine ? mine : GENERAL;
   const inFocus = b => b.featured || (hasMine ? focus.includes(b.theme) : isConsumer(b));
-  const myLabel = mine && mine.length ? 'Mes univers' : 'Conseillées';
+  const myLabel = 'Conseillées';
 
   useEffect(() => { if (themesReady && mine === null) setEditThemes(true); }, [themesReady, mine]);
   useEffect(() => { if (themesReady) setTab('mine'); }, [themesReady]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -171,7 +171,7 @@ export default function Marques() {
               <th>Contact</th><th>Statut</th><th />
             </tr></thead>
             <tbody>{list.slice(0, shown).map(b => (
-              <tr key={b.id} className={(seen.includes(b.id) ? 'seen ' : '') + (b.featured ? 'feat' : '')}>
+              <tr key={b.id} className={(seen.includes(b.id) ? 'seen ' : '') + (b.featured ? 'bx-feat' : '')}>
                 <td><input type="checkbox" disabled={!isOpen(b.id)} checked={sel.has(b.id)} onChange={() => toggle(b.id)} aria-label={`Sélectionner ${b.name}`} /></td>
                 <td><Star on={saved.includes(b.id)} onClick={() => toggleSave(b.id)} /></td>
                 <td>
