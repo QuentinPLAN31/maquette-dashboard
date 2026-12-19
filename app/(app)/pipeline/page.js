@@ -2,7 +2,7 @@
 import CompanyLogo from '@/components/CompanyLogo';
 import { useState } from 'react';
 import { useBrands } from '@/lib/useBrands';
-import { REPLIES, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
+import { MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 import { aiWrite, localMessages } from '@/lib/writer';
 import AiIcon from '@/components/AiIcon';
@@ -38,11 +38,6 @@ export default function Suivi() {
   const inStage = k => BRANDS.filter(b => st(b.id) === k);
   const replied = inStage('replied'), test = inStage('test');
   const todo = replied.length + test.length;
-  const simulate = () => setStatus(x => {
-    const n = { ...x };
-    BRANDS.forEach(b => { if (n[b.id] === 'followup') n[b.id] = 'replied'; else if (n[b.id] === 'contacted') n[b.id] = 'followup'; });
-    return n;
-  });
   const MSG_DEFS = [
     { k: 'first', n: 1, t: 'Premier message', d: 'Envoyé en premier à chaque marque que tu contactes.' },
     { k: 'follow1', n: 2, t: 'Première relance', d: 'Envoyée si la marque ne répond pas.', delay: 'd1' },
@@ -117,7 +112,6 @@ export default function Suivi() {
           <div className="check" key={b.id} style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 300px' }}>
               <b>{b.name}</b> <span className="tag">a répondu</span>
-              <p className="muted" style={{ margin: '4px 0' }}>« {REPLIES[b.id % REPLIES.length]} »</p>
               <label>Réponse proposée (ton modèle du Suivi)</label>
               <textarea key={b.id + getMsg('reply')} defaultValue={fillMsg(getMsg('reply'), b, firstName)} />
             </div>

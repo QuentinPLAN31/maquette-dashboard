@@ -26,7 +26,7 @@ export default function Resultats() {
   const [showNew, setShowNew] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [hookBrand, setHookBrand] = useState('');
-  const [nf, setNf] = useState({ brand: BRANDS[0].name, model: 'video', amount: 30 });
+  const [nf, setNf] = useState({ brand: '', model: 'video', amount: 30 });
   const [nv, setNv] = useState({ brand: '', hook: '', views: '', clicks: '', signups: '' });
 
   const stats = brand => { const v = vids.filter(x => x.brand === brand); return { videos: v.length, views: v.reduce((s, x) => s + x.views, 0), signups: v.reduce((s, x) => s + x.signups, 0) }; };

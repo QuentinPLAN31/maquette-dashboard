@@ -479,3 +479,19 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .rafale b { font-size: 15px; } .rafale span { font-size: 12.5px; opacity: .92; }
 .rafale .rafale-go { background: #fff; color: #2b3fd0; margin-top: 4px; font-weight: 800; }
 .rafale .rafale-go:disabled { opacity: .6; }
+
+.bx-table tr.bx-feat td { border: 0 !important; box-shadow: none !important; }
+.bx-table tr.bx-feat + tr.bx-feat td { box-shadow: none !important; }
+.bx-table tr.bx-feat + tr.bx-feat { position: relative; }
+.bx-table tr.bx-feat td, .bx-table tr.bx-feat th { border-image: none; background-image: none !important; }
+.bx-table tr.bx-feat { background-clip: padding-box; }
+.bx-table tbody { border-collapse: separate; }
+.bx-table tr.bx-feat:has(+ tr.bx-feat) { border-bottom: 0; }
+.ctc-top { display: flex !important; align-items: center; gap: 10px; }
+.ctc-top .ct-st { margin-left: auto; flex: none; white-space: nowrap; }
+.ctc { overflow: hidden; }
+.ctc { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ctc-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.ctc > span { min-width: 0; }
+.bx-table tr.bx-feat:has(+ tr.bx-feat) td { box-shadow: inset 0 -5px 0 #fff !important; }
+.bx-table tr.bx-feat + tr.bx-feat td { box-shadow: inset 0 5px 0 #fff !important; }
