@@ -73,10 +73,9 @@ const SCREENS = [
   ] },
   { t: 'goal', id: 'goal', g: 'gagner par mois', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois ?' },
   { t: 'single', id: 'when', g: 'en combien de temps', k: 'Ton échéance', q: 'En combien de temps veux-tu y arriver ?',
-    opts: [['1', 'Le plus vite possible', 'On te montre les marques à contacter en premier pour obtenir tes premières réponses rapidement.'],
-      ['3', 'Dans 3 mois', 'Un très bon rythme : assez court pour rester motivé, assez long pour bien faire les choses.'],
-      ['6', 'Dans 6 mois', 'Tu peux avancer sereinement, en testant plusieurs marques et plusieurs façons de faire.'],
-      ['12', 'Dans un an', 'Tu prends le temps de construire quelque chose de solide, sans pression.']] },
+    opts: [['1w', 'En une semaine', 'Ambitieux, mais possible : on te montre d’abord les marques à contacter en priorité pour obtenir des réponses vite.'],
+      ['1', 'En un mois', 'Un très bon rythme : le temps de contacter plusieurs marques, tourner et recevoir tes premières réponses.'],
+      ['3', 'En 3 mois', 'Un délai réaliste pour installer un vrai rythme et travailler avec plusieurs marques.']] },
   { t: 'single', id: 'price', g: 'tarif', k: 'Ton tarif', q: 'Quel tarif veux-tu faire payer aux marques par vidéo ?',
     opts: [['20', 'Moins de 30 €', 'Un bon point de départ pour décrocher tes premiers accords et te faire connaître.'],
       ['40', 'Entre 30 et 60 €', 'Un tarif courant pour un créateur qui débute : assez bas pour être accepté, assez haut pour que ça compte.'],
@@ -405,7 +404,7 @@ export default function Onboarding() {
               <div className="fcard fhero">
                 <div className="fmoney big">{goalLabel}</div>
                 <p className="ftier c"><b>{tier[1]}</b></p>
-                <p className="fhero-sub">par mois{a.when ? (a.when === '1' ? ', dès que possible' : a.when === '12' ? ', dans un an' : ', dans ' + a.when + ' mois') : ''}</p>
+                <p className="fhero-sub">par mois{a.when ? (a.when === '1w' ? ', en une semaine' : a.when === '1' ? ', en un mois' : ', en 3 mois') : ''}</p>
                 <div className="fstats">
                   <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
                   <div><b>{rhythm[0]}</b><span>{rhythm[1]}</span></div>
