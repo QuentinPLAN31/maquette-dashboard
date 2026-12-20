@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { VIDEOS, BRANDS, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
+import { VIDEOS, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 import { useBrands } from '@/lib/useBrands';
 import CompanyLogo from '@/components/CompanyLogo';
@@ -18,6 +18,8 @@ const ICONS = {
 
 export default function Resultats() {
   const [allBrands] = useBrands();
+  const [trk] = useStore('status', {});
+  const tracked = allBrands.filter(b => trk[b.id] && trk[b.id] !== 'new');
   const byName = useMemo(() => new Map(allBrands.map(b => [String(b.name).toLowerCase(), b])), [allBrands]);
   const brandOf = n => byName.get(String(n).toLowerCase()) || { name: n };
   const [list, setList] = useStore('contracts', SAMPLE_CONTRACTS);
@@ -83,7 +85,7 @@ export default function Resultats() {
       {showNew && (
         <div className="card ct-new">
           <div className="row">
-            <div><label>Marque</label><input list="brands" value={nf.brand} onChange={e => setNf({ ...nf, brand: e.target.value })} /><datalist id="brands">{BRANDS.map(b => <option key={b.id} value={b.name} />)}</datalist></div>
+            <div><label>Marque</label><input list="brands" value={nf.brand} onChange={e => setNf({ ...nf, brand: e.target.value })} /><datalist id="brands">{tracked.map(b => <option key={b.id} value={b.name} />)}</datalist></div>
             <div><label>Conditions</label><select value={nf.model} onChange={e => setNf({ ...nf, model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
             <div style={{ flex: '0 0 110px' }}><label>Montant (€)</label><input type="number" value={nf.amount} onChange={e => setNf({ ...nf, amount: e.target.value })} /></div>
             <div className="fit"><button className="btn" disabled={!nf.brand.trim()} onClick={() => { addContract(); setShowNew(false); }}>Créer le contrat</button></div>
@@ -172,7 +174,7 @@ export default function Resultats() {
                   <td><button className="ct-del" onClick={() => setVids(a => a.filter(x => x.id !== v.id))} aria-label="Supprimer">✕</button></td>
                 </tr>))}
               <tr className="vt-new">
-                <td><input list="brands2" placeholder="Marque" value={nv.brand} onChange={e => setNv({ ...nv, brand: e.target.value })} /><datalist id="brands2">{[...new Set([...list.map(c => c.brand), ...BRANDS.map(b => b.name)])].map(n => <option key={n} value={n} />)}</datalist></td>
+                <td><input list="brands2" placeholder="Marque" value={nv.brand} onChange={e => setNv({ ...nv, brand: e.target.value })} /><datalist id="brands2">{tracked.map(b => b.name).map(n => <option key={n} value={n} />)}</datalist></td>
                 <td><input placeholder="H1" value={nv.hook} onChange={e => setNv({ ...nv, hook: e.target.value })} style={{ width: 54 }} /></td>
                 <td><input type="number" placeholder="0" value={nv.views} onChange={e => setNv({ ...nv, views: e.target.value })} /></td>
                 <td><input type="number" placeholder="0" value={nv.clicks} onChange={e => setNv({ ...nv, clicks: e.target.value })} /></td>
