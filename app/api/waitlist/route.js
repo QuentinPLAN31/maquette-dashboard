@@ -7,7 +7,7 @@ export async function POST(req) {
   const row = {
     email,
     first_name: String(b.first || '').slice(0, 80),
-    answers: { exp: b.exp, themes: b.themes, none: b.none, hours: b.hours, goal: b.goal, gear: b.gear },
+    answers: { exp: b.exp, themes: b.themes, none: b.none, hours: b.hours, goal: b.goal, gear: b.gear, price: b.price, when: b.when, daily: b.daily, care: b.care },
   };
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;

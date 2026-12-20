@@ -28,7 +28,7 @@ function MobileFit({ children }) {
       if (!ref.current) return;
       if (window.innerWidth >= 860) { setSc(null); return; }
       const top = ref.current.getBoundingClientRect().top + window.scrollY;
-      setSc(0.8);
+      setSc(window.innerWidth <= 700 ? 0.7 : 0.8);
     };
     fit();
     window.addEventListener('resize', fit);

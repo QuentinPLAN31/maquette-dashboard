@@ -61,10 +61,6 @@ const SCREENS = [
       ['essaie', 'J’essaie, mais je n’y arrive pas', 'Souvent, ce n’est pas un problème de motivation mais de cible : on te montre à qui écrire en premier.'],
       ['debut', 'Je commence tout juste', 'Parfait : on part de zéro avec toi, étape par étape.']] },
   { t: 'likert', id: 'grit', g: 'persévérer', k: 'Ton tempérament', q: 'Je suis du genre à persévérer même quand c’est dur.' },
-  { t: 'single', id: 'hours', g: 'heures par semaine', k: 'Ton carburant', q: 'Tu peux y consacrer combien d’heures par semaine ?',
-    opts: [[3, 'Moins de 5 h', 'Une seule séance de tournage bien préparée suffit pour plusieurs vidéos.'],
-      [10, '5 à 15 h', 'Parfait : tu tournes une fois et l’outil assemble les variantes. C’est largement assez pour travailler avec plusieurs marques.'],
-      [20, 'Plus de 15 h', 'Tu peux travailler avec plusieurs marques en parallèle.']] },
   { t: 'themes', id: 'themes', g: 'univers', k: 'Ta spécialité', q: 'Quels univers te parlent ?' },
   { t: 'single', id: 'gear', g: 'filmer', k: 'Ton matériel', q: 'Avec quoi vas-tu filmer ?',
     opts: [['telephone', 'Mon téléphone seulement', 'Un téléphone suffit : tu peux filmer directement depuis le Studio, avec le prompteur.'],
@@ -75,7 +71,26 @@ const SCREENS = [
     ['Vous vous mettez d’accord', 'Tu fixes avec la marque ce qu’elle te paie et ce qu’elle attend de toi.'],
     ['Tu livres et tu suis tes revenus', 'Tu envoies la vidéo, puis tu vois dans l’app ce que chaque marque t’a payé.'],
   ] },
-  { t: 'goal', id: 'goal', g: 'gagner par mois', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois dans 3 mois ?' },
+  { t: 'goal', id: 'goal', g: 'gagner par mois', k: 'Ton objectif', q: 'Combien veux-tu gagner par mois ?' },
+  { t: 'single', id: 'when', g: 'en combien de temps', k: 'Ton échéance', q: 'En combien de temps veux-tu y arriver ?',
+    opts: [['1', 'Le plus vite possible', 'On te montre les marques à contacter en premier pour obtenir tes premières réponses rapidement.'],
+      ['3', 'Dans 3 mois', 'Un très bon rythme : assez court pour rester motivé, assez long pour bien faire les choses.'],
+      ['6', 'Dans 6 mois', 'Tu peux avancer sereinement, en testant plusieurs marques et plusieurs façons de faire.'],
+      ['12', 'Dans un an', 'Tu prends le temps de construire quelque chose de solide, sans pression.']] },
+  { t: 'single', id: 'price', g: 'tarif', k: 'Ton tarif', q: 'Quel tarif veux-tu faire payer aux marques par vidéo ?',
+    opts: [['20', 'Moins de 30 €', 'Un bon point de départ pour décrocher tes premiers accords et te faire connaître.'],
+      ['40', 'Entre 30 et 60 €', 'Un tarif courant pour un créateur qui débute : assez bas pour être accepté, assez haut pour que ça compte.'],
+      ['80', 'Entre 60 et 100 €', 'Un tarif plus ambitieux, que les marques acceptent surtout si tes vidéos plaisent ou si tu as déjà une audience.'],
+      ['150', 'Plus de 100 €', 'Possible avec une audience ou des résultats prouvés. On te montrera comment les mettre en avant.'],
+      ['nsp', 'Je ne sais pas encore', 'Pas de souci : tu fixeras ton tarif avec chaque marque, et l’app t’aide à suivre ce que chacune te paie.']] },
+  { t: 'single', id: 'daily', g: 'par jour', k: 'Ton temps', q: 'Combien de temps veux-tu y consacrer par jour ?',
+    opts: [['15', '15 minutes', 'C’est suffisant pour contacter une marque ou préparer un morceau de vidéo.'],
+      ['30', '30 minutes', 'Le bon équilibre : un tournage court ou plusieurs messages envoyés chaque jour.'],
+      ['60', '1 heure', 'Tu peux avancer vite : tournage, messages et suivi dans la même séance.'],
+      ['full', 'Toute la journée', 'Tu pourras travailler avec plusieurs marques en parallèle.']] },
+  { t: 'single', id: 'care', g: 'on s’occupe de tout', k: 'Ton gain de temps', q: 'Et si on s’occupait de tout ?',
+    opts: [['oui', 'Oui, je veux que ce soit simple', 'On s’occupe de tout : les marques sont triées, le texte est écrit, les messages sont prêts, les vidéos sont assemblées et ton suivi est automatique. Tu n’as plus qu’à te filmer.'],
+      ['main', 'Je préfère garder la main', 'Tu gardes le contrôle de chaque étape, et on s’occupe quand même du tri, des textes et du suivi pour que ça reste très rapide.']] },
   { t: 'variants', id: 'variants', g: 'Pas tant que ça.', k: 'Un seul tournage', title: 'Ça paraît beaucoup ? Pas tant que ça.' },
   { t: 'compare', id: 'compare', g: 'ta façon de faire', k: 'Avant, après', title: 'Ce qui change dans ta façon de faire.' },
   { t: 'calc', id: 'calc', k: 'Calcul en cours' },
@@ -390,7 +405,7 @@ export default function Onboarding() {
               <div className="fcard fhero">
                 <div className="fmoney big">{goalLabel}</div>
                 <p className="ftier c"><b>{tier[1]}</b></p>
-                <p className="fhero-sub">par mois, dans 3 mois</p>
+                <p className="fhero-sub">par mois{a.when ? (a.when === '1' ? ', dès que possible' : a.when === '12' ? ', dans un an' : ', dans ' + a.when + ' mois') : ''}</p>
                 <div className="fstats">
                   <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
                   <div><b>{rhythm[0]}</b><span>{rhythm[1]}</span></div>
