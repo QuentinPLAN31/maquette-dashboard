@@ -27,7 +27,7 @@ export default function Reglages() {
   const [p, setP, ready] = useStore('profile', null);
   const [mine, setMine] = useStore('myThemes', null);
   const [tpl, setTpl] = useStore('dmTemplate', null);
-  const [prefs, setPrefs] = useStore('prefs', { reply: true, remind: true, weekly: false });
+  const [prefs, setPrefs] = useStore('prefs', {});
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
   const [pw, setPw] = useState('');
@@ -103,9 +103,9 @@ export default function Reglages() {
 
       <div className="card">
         <h2>Notifications</h2>
-        <Toggle on={prefs.reply} onChange={v => setPrefs({ ...prefs, reply: v })} label="Réponse d’une marque" hint="Un email quand une marque te répond." />
-        <Toggle on={prefs.remind} onChange={v => setPrefs({ ...prefs, remind: v })} label="Rappels de relance" hint="On te rappelle les marques à relancer après quelques jours." />
-        <Toggle on={prefs.weekly} onChange={v => setPrefs({ ...prefs, weekly: v })} label="Résumé de la semaine" hint="Un récapitulatif de ton activité chaque lundi." />
+        <Toggle on={prefs.remind !== false} onChange={v => setPrefs({ ...prefs, remind: v })} label="Rappels de relance" hint="Un email quand des marques contactées n’ont pas répondu après quelques jours." />
+        <Toggle on={prefs.weekly !== false} onChange={v => setPrefs({ ...prefs, weekly: v })} label="Récap de la semaine" hint="Un récapitulatif de ton activité chaque lundi." />
+        <Toggle on={prefs.monthly !== false} onChange={v => setPrefs({ ...prefs, monthly: v })} label="Bilan du mois" hint="Tes revenus et ton activité, le 1er de chaque mois." />
       </div>
 
       <div className="card">

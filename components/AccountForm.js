@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, authError, googleLogin } from '@/lib/supabase';
+import { useLang } from '@/components/LangProvider';
 
 export default function AccountForm() {
   const router = useRouter();
+  const { lang } = useLang();
   const [first, setFirst] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -28,7 +30,7 @@ export default function AccountForm() {
     setErr(''); setInfo('');
     if (pw.length < 8) { setErr('Le mot de passe doit faire au moins 8 caractères.'); return; }
     setBusy(true);
-    const { data, error } = await supabase().auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: window.location.origin + '/accueil', data: { first_name: first.trim() } } });
+    const { data, error } = await supabase().auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: window.location.origin + '/accueil', data: { first_name: first.trim(), lang } } });
     setBusy(false);
     if (error) { setErr(authError(error)); return; }
     if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setErr('Un compte existe déjà avec cet email. Connecte-toi.'); return; }
