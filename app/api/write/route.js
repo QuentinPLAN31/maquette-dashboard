@@ -12,12 +12,26 @@ async function user(req) {
   const r = await fetch(url + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + t } });
   if (!r.ok) return null;
   const u = await r.json();
-  return u && u.id;
+  return u && u.id ? { id: u.id, email: (u.email || '').toLowerCase() } : null;
+}
+
+// Seuls les comptes avec un abonnement valide peuvent utiliser la rédaction par IA (qui est facturée).
+async function paying(u) {
+  const sk = process.env.SUPABASE_SERVICE_KEY;
+  if (!sk) return false;
+  const url = process.env.SUPABASE_URL || 'https://ltzhzozpivblxwmgnsku.supabase.co';
+  const q = `/rest/v1/memberships?select=status&status=in.(active,trialing,past_due,completed)&or=(user_id.eq.${u.id},email.eq.${encodeURIComponent(u.email)})&limit=1`;
+  const r = await fetch(url + q, { headers: { apikey: sk, Authorization: 'Bearer ' + sk } });
+  if (!r.ok) return false;
+  const rows = await r.json();
+  return Array.isArray(rows) && rows.length > 0;
 }
 
 export async function POST(req) {
-  const uid = await user(req);
-  if (!uid) return Response.json({ error: 'Connexion requise' }, { status: 401 });
+  const u = await user(req);
+  if (!u) return Response.json({ error: 'Connexion requise' }, { status: 401 });
+  if (!(await paying(u))) return Response.json({ fallback: true });
+  const uid = u.id;
   const now = Date.now();
   const mine = (hits.get(uid) || []).filter(t => now - t < 3600e3);
   if (mine.length >= 40) return Response.json({ error: 'Trop de demandes, réessaie dans un moment.' }, { status: 429 });
