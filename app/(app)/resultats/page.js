@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { VIDEOS, MODELS, SAMPLE_CONTRACTS } from '@/lib/mock';
 import { useStore } from '@/lib/useStore';
 import { useBrands } from '@/lib/useBrands';
@@ -16,6 +16,33 @@ const ICONS = {
   play: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5-4.5-2.5z" /></>,
 };
 
+function BrandPick({ value, onChange, options, placeholder }) {
+  const [pos, setPos] = useState(null);
+  const q = (value || '').trim().toLowerCase();
+  const shown = options.filter(n => !q || n.toLowerCase().includes(q)).filter(n => n.toLowerCase() !== q).slice(0, 8);
+  const place = el => {
+    const r = el.getBoundingClientRect(); const h = Math.min(280, shown.length * 42 + 14 || 60);
+    const up = window.innerHeight - r.bottom < h + 12 && r.top > h + 12;
+    setPos({ left: r.left, width: Math.max(r.width, 200), top: up ? r.top - h - 6 : r.bottom + 6 });
+  };
+  useEffect(() => {
+    if (!pos) return;
+    const off = () => setPos(null);
+    window.addEventListener('scroll', off, true); window.addEventListener('resize', off);
+    return () => { window.removeEventListener('scroll', off, true); window.removeEventListener('resize', off); };
+  }, [pos]);
+  return (
+    <div className="bpick">
+      <input value={value} placeholder={placeholder} autoComplete="off" onChange={e => { onChange(e.target.value); place(e.target); }} onFocus={e => place(e.target)} onClick={e => place(e.target)} onBlur={() => setTimeout(() => setPos(null), 150)} />
+      {pos && shown.length > 0 && (
+        <ul className="bpick-menu" role="listbox" style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.width, right: 'auto' }}>
+          {shown.map(n => <li key={n} role="option" aria-selected="false" onMouseDown={e => { e.preventDefault(); onChange(n); setPos(null); }}>{n}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function Resultats() {
   const [allBrands] = useBrands();
   const [trk] = useStore('status', {});
@@ -25,6 +52,11 @@ export default function Resultats() {
   const [list, setList] = useStore('contracts', SAMPLE_CONTRACTS);
   const [vids, setVids] = useStore('videos', VIDEOS);
   const [studio] = useStore('studio', {});
+  const brandOpts = useMemo(() => {
+    const seen = new Map();
+    [...tracked.map(b => b.name), ...list.map(c => c.brand), ...vids.map(v => v.brand)].forEach(n => { const t = String(n || '').trim(); if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t); });
+    return [...seen.values()];
+  }, [tracked, list, vids]);
   const [showNew, setShowNew] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [hookBrand, setHookBrand] = useState('');
@@ -85,7 +117,7 @@ export default function Resultats() {
       {showNew && (
         <div className="card ct-new">
           <div className="row">
-            <div><label>Marque</label><input list="brands" value={nf.brand} onChange={e => setNf({ ...nf, brand: e.target.value })} /><datalist id="brands">{tracked.map(b => <option key={b.id} value={b.name} />)}</datalist></div>
+            <div><label>Marque</label><BrandPick value={nf.brand} onChange={v => setNf({ ...nf, brand: v })} options={brandOpts} /></div>
             <div><label>Conditions</label><select value={nf.model} onChange={e => setNf({ ...nf, model: e.target.value })}>{Object.entries(MODELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
             <div style={{ flex: '0 0 110px' }}><label>Montant (€)</label><input type="number" value={nf.amount} onChange={e => setNf({ ...nf, amount: e.target.value })} /></div>
             <div className="fit"><button className="btn" disabled={!nf.brand.trim()} onClick={() => { addContract(); setShowNew(false); }}>Créer le contrat</button></div>
@@ -174,7 +206,7 @@ export default function Resultats() {
                   <td><button className="ct-del" onClick={() => setVids(a => a.filter(x => x.id !== v.id))} aria-label="Supprimer">✕</button></td>
                 </tr>))}
               <tr className="vt-new">
-                <td><input list="brands2" placeholder="Marque" value={nv.brand} onChange={e => setNv({ ...nv, brand: e.target.value })} /><datalist id="brands2">{tracked.map(b => b.name).map(n => <option key={n} value={n} />)}</datalist></td>
+                <td><BrandPick placeholder="Marque" value={nv.brand} onChange={v => setNv({ ...nv, brand: v })} options={brandOpts} /></td>
                 <td><input placeholder="H1" value={nv.hook} onChange={e => setNv({ ...nv, hook: e.target.value })} style={{ width: 54 }} /></td>
                 <td><input type="number" placeholder="0" value={nv.views} onChange={e => setNv({ ...nv, views: e.target.value })} /></td>
                 <td><input type="number" placeholder="0" value={nv.clicks} onChange={e => setNv({ ...nv, clicks: e.target.value })} /></td>
