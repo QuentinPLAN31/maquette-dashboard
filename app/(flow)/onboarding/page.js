@@ -90,6 +90,7 @@ const SCREENS = [
   { t: 'single', id: 'care', g: 'on s’occupe de tout', k: 'Ton gain de temps', q: 'Et si on s’occupait de tout ?',
     opts: [['oui', 'Oui, je veux que ce soit simple', 'On s’occupe de tout : les marques sont triées, le texte est écrit, les messages sont prêts, les vidéos sont assemblées et ton suivi est automatique. Tu n’as plus qu’à te filmer.'],
       ['main', 'Je préfère garder la main', 'Tu gardes le contrôle de chaque étape, et on s’occupe quand même du tri, des textes et du suivi pour que ça reste très rapide.']] },
+  { t: 'gain', id: 'gain', g: 'potentiel', k: 'Ton potentiel', q: 'Voilà ton potentiel de gains par mois' },
   { t: 'variants', id: 'variants', g: 'Pas tant que ça.', k: 'Un seul tournage', title: 'Ça paraît beaucoup ? Pas tant que ça.' },
   { t: 'compare', id: 'compare', g: 'ta façon de faire', k: 'Avant, après', title: 'Ce qui change dans ta façon de faire.' },
   { t: 'calc', id: 'calc', k: 'Calcul en cours' },
@@ -175,6 +176,20 @@ export default function Onboarding() {
   const tier = TIERS.find(t => goal < t[0]);
   const focus = a.themes.length ? a.themes : GENERAL;
   const suggested = useMemo(() => all.filter(b => focus.includes(b.theme)).sort((x, y) => y.score - x.score).slice(0, 6), [all, a.themes]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Écran « potentiel » : objectif ± 1 000 €, tiré une fois puis gardé.
+  const [gainShown, setGainShown] = useState(0);
+  const gainVal = Math.max(100, Math.round((goal + (a.gainOffset || 0)) / 10) * 10);
+  useEffect(() => {
+    if (S.t !== 'gain') return;
+    if (a.gainOffset === undefined) set('gainOffset', Math.round(Math.random() * 2000 - 1000));
+  }, [S.t]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (S.t !== 'gain') return;
+    const t0 = performance.now(); let raf;
+    const tick = now => { const k = Math.min(1, (now - t0) / 1400); setGainShown(Math.round(gainVal * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, [S.t, gainVal]);
 
   // Écran de calcul : compteur + deux questions Oui / Non.
   useEffect(() => {
@@ -372,6 +387,23 @@ export default function Onboarding() {
                 </div>
               </div>
               <p className="fout">Un seul tournage prépare plusieurs vidéos : le rythme est plus léger qu’il n’y paraît.</p>
+            </section>
+          )}
+
+          {S.t === 'gain' && (
+            <section>
+              <p className="fk">{S.k}</p>
+              <h1><Hl s={S.q} g={S.g} /></h1>
+              <div className="fcard fgain">
+                <p className="fgain-l">Potentiel estimé</p>
+                <div className="fgain-v">{gainShown.toLocaleString('fr-FR')} €<span>/ mois</span></div>
+                <div className="fgain-row">
+                  <div><b>{goal.toLocaleString('fr-FR')} €</b><span>ton objectif</span></div>
+                  <div><b>{videosNeeded}</b><span>vidéos par mois</span></div>
+                  <div><b>{brandsNeeded}</b><span>marques à contacter</span></div>
+                </div>
+              </div>
+              <p className="fout">Estimation indicative à partir de ton objectif et de tes réponses, pas une garantie de revenus : tout dépend des marques et de ton rythme.</p>
             </section>
           )}
 
