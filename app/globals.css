@@ -102,7 +102,17 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .drawer-f { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
 .chan { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .chan .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 12px; }
-.chan small { font-weight: 500; font-size: 11px; opacity: .75; }
+.chan small { font-weight: 500; font-size: 11px; opacity: .85; }
+.chan .net { color: #fff; border: 0; padding: 10px 8px; box-shadow: 0 6px 16px rgba(18,34,74,.14); transition: transform .15s, box-shadow .15s, filter .15s; }
+.chan .net:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 22px rgba(18,34,74,.2); }
+.chan .net:disabled { opacity: .5; box-shadow: none; }
+.chan .net-t { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; }
+.chan .net-email { background: #3d5fff; }
+.chan .net-instagram { background: linear-gradient(45deg, #feda75 0%, #fa7e1e 22%, #d62976 50%, #962fbf 75%, #4f5bd5 100%); }
+.chan .net-tiktok { background: #010101; }
+.chan .net-tiktok svg { filter: drop-shadow(-1.5px -1px 0 #25f4ee) drop-shadow(1.5px 1px 0 #fe2c55); }
+.chan .net-linkedin { background: #0a66c2; }
+.chan .net-x { background: #000; }
 .confirm { margin-top: 12px; padding: 12px; border-radius: 12px; border: 2px solid var(--accent); background: var(--surface2); }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
 .linkbtn:hover { text-decoration-color: var(--accent); }
@@ -536,3 +546,38 @@ td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middl
 .lp2-note{margin:14px 0 0;font-size:12.5px;color:#5b6584}
 .lp2-note button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:inherit}
 @media (max-width:480px){.lp2-card{padding:30px 18px 20px}.lp2-cd div{min-width:64px}.lp2-cd b{font-size:26px}.lp2-price b{font-size:46px}.lp2-card h2{font-size:26px}}
+
+/* Contact express */
+.qx { margin-top: 14px; padding: 14px; border-radius: 20px; background: #f5f7ff; border: 1px solid #e3e8ff; }
+.qx-prog { position: relative; height: 6px; border-radius: 9px; background: #e8ecff; margin-top: 12px; }
+.qx-prog i { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: linear-gradient(90deg,#3d5fff,#9b6bff); }
+.qx-prog span { position: absolute; right: 0; top: 9px; font-size: 11.5px; color: #6b7699; font-weight: 600; }
+.qx-msg { position: relative; background: #fff; border: 1px solid #e3e8ff; border-radius: 14px; padding: 12px 14px 30px; }
+.qx-msg p { margin: 0; font-size: 14px; line-height: 1.45; color: #12224a; white-space: pre-wrap; max-height: 9.2em; overflow: auto; cursor: text; }
+.qx-msg textarea { width: 100%; min-height: 140px; border: 0; padding: 0; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; outline: none; box-shadow: none; background: transparent; }
+.qx-edit { position: absolute; right: 10px; bottom: 8px; border: 0; background: none; color: #3d5fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.qx-go { width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 14px; border: 0; border-radius: 16px; color: #fff; font-weight: 800; font-size: 15.5px; cursor: pointer; box-shadow: 0 10px 24px rgba(18,34,74,.2); transition: transform .12s, filter .12s; }
+.qx-go:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.qx-go kbd { margin-left: 4px; font: 700 12px Inter, sans-serif; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.22); }
+.qx-ok { background: #16a34a; }
+.qx-row2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; }
+.qx-link { border: 0; background: none; color: #6b7699; text-decoration: underline; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.qx-nets { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.qx-net { position: relative; width: 44px; height: 44px; border-radius: 13px; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .12s; }
+.qx-net:hover:not(:disabled) { transform: translateY(-2px); }
+.qx-net:disabled { opacity: .28; cursor: not-allowed; filter: grayscale(.4); }
+.qx-net.main { outline: 3px solid #12224a; outline-offset: 2px; }
+.qx-net i { position: absolute; top: -6px; right: -6px; font-style: normal; font-size: 11px; background: #ffb020; color: #fff; border-radius: 9px; width: 17px; height: 17px; display: grid; place-items: center; }
+.qx-skip { margin-left: auto; border: 1px solid #d9def0; background: #fff; border-radius: 12px; padding: 11px 14px; font-weight: 700; color: #12224a; cursor: pointer; }
+.qx-addr { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: #12224a; word-break: break-all; }
+.qx-none { margin-top: 12px; font-size: 14px; }
+.qx-find { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.qx-more { margin-top: 14px; }
+.qx-more summary { cursor: pointer; font-weight: 700; color: #6b7699; font-size: 13.5px; padding: 6px 0; }
+.qx-more[open] summary { margin-bottom: 10px; }
+.net-email { background: #3d5fff; }
+.net-instagram { background: linear-gradient(45deg, #feda75 0%, #fa7e1e 22%, #d62976 50%, #962fbf 75%, #4f5bd5 100%); }
+.net-tiktok { background: #010101; }
+.net-tiktok svg { filter: drop-shadow(-1.5px -1px 0 #25f4ee) drop-shadow(1.5px 1px 0 #fe2c55); }
+.net-linkedin { background: #0a66c2; }
+.net-x { background: #000; }

@@ -53,7 +53,7 @@ export default function Marques() {
   const hasMine = !!(mine && mine.length);
   const focus = hasMine ? mine : GENERAL;
   const inFocus = b => b.featured || (hasMine ? focus.includes(b.theme) : isConsumer(b));
-  const myLabel = 'Conseillées';
+  const myLabel = 'Dans tes univers';
 
   useEffect(() => { if (themesReady && mine === null) setEditThemes(true); }, [themesReady, mine]);
   useEffect(() => { if (themesReady) setTab('mine'); }, [themesReady]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,6 +145,7 @@ export default function Marques() {
         <span style={{ flex: 1 }} />
         <button className="bx-link" onClick={() => setEditThemes(true)}>Modifier mes univers</button>
       </div>
+      {tab === 'mine' && <p className="muted" style={{ fontSize: 13, margin: '-4px 0 12px' }}>Les marques de {hasMine ? 'tes univers : ' + mine.join(', ') : 'thèmes grand public'}, triées par potentiel. L’onglet « Toutes » montre aussi les autres univers, avec leur propre potentiel.</p>}
 
       {list.length === 0 ? (
         <div className="card bx-empty">
