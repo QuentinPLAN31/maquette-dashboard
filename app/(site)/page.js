@@ -57,8 +57,31 @@ function FitPhone() {
   return <div ref={ref} className="p3-fit" style={{ height: 640 * sc }}><div style={{ transform: `scale(${sc})`, transformOrigin: 'top center' }}><Phone3D /></div></div>;
 }
 
+const MIN_CONTRACTS = 10;
+const AVG_T = {
+  fr: ['paiement moyen par vidéo', n => `Calculé sur ${n} contrats « par vidéo » enregistrés par les créateurs LookPay. Moyenne indicative, pas une garantie de revenus.`, 'fr-FR'],
+  en: ['average payment per video', n => `Based on ${n} per-video contracts recorded by LookPay creators. Indicative average, not an income guarantee.`, 'en-GB'],
+  de: ['durchschnittliche Zahlung pro Video', n => `Berechnet aus ${n} Verträgen „pro Video“, die LookPay-Creator erfasst haben. Richtwert, keine Einkommensgarantie.`, 'de-DE'],
+  es: ['pago medio por vídeo', n => `Calculado sobre ${n} contratos «por vídeo» registrados por creadores de LookPay. Media orientativa, no una garantía de ingresos.`, 'es-ES'],
+  it: ['pagamento medio per video', n => `Calcolato su ${n} contratti «per video» registrati dai creator LookPay. Media indicativa, non una garanzia di guadagno.`, 'it-IT'],
+};
+function AvgPerVideo() {
+  const { lang } = useLang();
+  const L = AVG_T[lang] || AVG_T.fr;
+  const [d, setD] = useState(null);
+  useEffect(() => { fetch('/api/stats/public').then(r => r.json()).then(setD).catch(() => {}); }, []);
+  if (!d || d.n < MIN_CONTRACTS) return null;
+  return (
+    <div className="avgv">
+      <b>{d.avg.toLocaleString(L[2])} €</b>
+      <span>{L[0]}</span>
+      <small>{L[1](d.n.toLocaleString(L[2]))}</small>
+    </div>
+  );
+}
+
 export default function Landing() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <>
       <section className="hero2">
@@ -99,6 +122,7 @@ export default function Landing() {
       <section className="refs">
         <div className="s-in">
           <h2>{t.refsT || DICT.fr.refsT}</h2>
+          <AvgPerVideo />
           <div className="marquee"><div className="marquee-track">{[0, 1, 2, 3].map(k => LOGOS.brands.map(l => <span key={k + l.title} className="refs-item" aria-hidden={k > 0}>{l.img ? <span className="refs-img" role="img" aria-label={l.title} style={{ WebkitMaskImage: `url(${l.img})`, maskImage: `url(${l.img})`, width: Math.round(30 * l.ratio) }} /> : <><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d={l.path} fill="currentColor" /></svg>{l.title}</>}</span>))}</div></div>
         </div>
       </section>
@@ -146,7 +170,7 @@ export default function Landing() {
               {TESTIMONIALS.map(x => (
                 <figure key={x.name} className="testi-card">
                   {x.photo ? <img src={x.photo} alt="" /> : <b>{x.name[0]}</b>}
-                  <blockquote>« {x.text} »</blockquote>
+                  <blockquote>{lang === 'fr' || !lang ? '« ' : '“'}{(x.tr && x.tr[lang]) || x.text}{lang === 'fr' || !lang ? ' »' : '”'}</blockquote>
                   <figcaption>{x.name}{x.example && process.env.NODE_ENV === 'production' && <em className="ex-tag">Exemple</em>} <span className="tpmini"><img src="/trustpilot-stars.png" alt="" style={{ clipPath: `inset(0 ${100 - ((x.stars || 5) / 5) * 100}% 0 0)` }} /></span></figcaption>
                 </figure>
               ))}

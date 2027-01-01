@@ -158,6 +158,10 @@ export default function Onboarding() {
         if (d.first) setFirst(d.first);
         if (d.planId) setPlanId(d.planId);
       }
+      // Lien direct vers une question : /onboarding?q=curseur (ou objectif)
+      const q = new URLSearchParams(window.location.search).get('q');
+      const JUMP = { curseur: 'goal', objectif: 'goal', goal: 'goal' };
+      if (q && JUMP[q]) { const k = SCREENS.findIndex(x => x.t === JUMP[q] || x.id === JUMP[q]); if (k >= 0) setStep(k); }
     } catch (e) {}
     setReady(true);
   }, []);
